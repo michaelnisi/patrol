@@ -30,6 +30,17 @@ extension Double {
 }
 
 extension Optional where Wrapped == Double {
+    public func feet(width: Measurement<UnitLength>.FormatStyle.UnitWidth = .abbreviated) -> String
+    {
+        self?.feet(width: width) ?? "–"
+    }
+
+    public func seconds(width: Measurement<UnitDuration>.FormatStyle.UnitWidth = .narrow)
+        -> String
+    {
+        self?.seconds(width: width) ?? "–"
+    }
+
     public func knots(width: Measurement<UnitSpeed>.FormatStyle.UnitWidth = .abbreviated) -> String
     {
         self?.knots(width: width) ?? "–"

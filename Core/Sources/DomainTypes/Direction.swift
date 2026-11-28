@@ -138,3 +138,9 @@ extension Direction {
         }
     }
 }
+
+extension Optional where Wrapped == Direction {
+    public func formatted() -> String {
+        self?.formatted() ?? "–"
+    }
+}

@@ -19,10 +19,12 @@ struct WindView: View {
                 .fontWeight(.black)
         }
         .overlay(alignment: .bottom) {
-            DirectionIndicator(
-                degrees: wind.direction.degrees,
-                direction: wind.direction.formatted()
-            )
+            if let direction = wind.direction {
+                DirectionIndicator(
+                    degrees: direction.degrees,
+                    direction: direction.formatted()
+                )
+            }
         }
         .fontDesign(.rounded)
         .accessibilityElement(children: .ignore)

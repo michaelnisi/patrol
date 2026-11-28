@@ -24,3 +24,11 @@ public struct SurfGauge<Label: View>: View {
         .overlay { label().padding(.bottom, 12) }
     }
 }
+
+extension SurfGauge {
+    public init(
+        value: Double?, total: Double?, tint: Color, @ViewBuilder label: @escaping () -> Label
+    ) {
+        self.init(value: value ?? 0, total: total ?? value ?? 0, tint: tint, label: label)
+    }
+}

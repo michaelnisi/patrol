@@ -22,20 +22,20 @@ final class SurfEntrySpokenTests: XCTestCase {
         XCTAssertEqual(wave.spoken, "waves are 3 feet at 8 seconds from northwest")
     }
 
-    func testWindSpokenAlwaysIncludesDirection() {
+    func testWindSpokenAlwaysIncludesDirection() throws {
         let wind = SurfEntry.Wind(
             speed: .init(gust: 9, middle: 6, current: 6),
             direction: .init(cardinal: .southWest)
         )
 
-        XCTAssertTrue(wind.spoken.contains(wind.direction.spoken()))
+        XCTAssertTrue(wind.spoken.contains(try XCTUnwrap(wind.direction).spoken()))
     }
 
-    func testWaveSpokenAlwaysIncludesDirection() {
+    func testWaveSpokenAlwaysIncludesDirection() throws {
         let wave = SurfEntry.Wave(
             max: 1.2, middle: 0.9, period: 8, direction: .init(cardinal: .northWest))
 
-        XCTAssertTrue(wave.spoken.contains(wave.direction.spoken()))
+        XCTAssertTrue(wave.spoken.contains(try XCTUnwrap(wave.direction).spoken()))
     }
 
     func testSpokenSummaryComposesPlaceWindAndWave() {

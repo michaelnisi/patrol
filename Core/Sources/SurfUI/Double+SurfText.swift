@@ -15,3 +15,13 @@ extension Double {
         return Text("\(value)\(Text("kn").font(.caption))")
     }
 }
+
+extension Optional where Wrapped == Double {
+    public func feetText() -> Text {
+        self?.feetText() ?? Text("–")
+    }
+
+    public func knotsText() -> Text {
+        self?.knotsText() ?? Text("–")
+    }
+}

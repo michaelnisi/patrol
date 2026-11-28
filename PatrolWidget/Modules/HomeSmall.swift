@@ -23,10 +23,12 @@ struct HomeSmall: View {
                 }
             }
             .overlay(alignment: .bottom) {
-                DirectionIndicator(
-                    degrees: entry.wave.direction.degrees,
-                    direction: entry.wave.direction.formatted()
-                )
+                if let direction = entry.wave.direction {
+                    DirectionIndicator(
+                        degrees: direction.degrees,
+                        direction: direction.formatted()
+                    )
+                }
             }
             Text(entry.place.name)
                 .font(.caption)
@@ -46,6 +48,8 @@ struct HomeSmall: View {
     SurfEntry.longPlaceName
     SurfEntry.noGust
     SurfEntry.highSurf
+    SurfEntry.missingWind
+    SurfEntry.partialWave
 }
 #endif
 #endif
