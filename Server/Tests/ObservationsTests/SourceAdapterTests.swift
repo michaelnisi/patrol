@@ -34,7 +34,7 @@ private final class StubProtocol: URLProtocol, @unchecked Sendable {
     override func stopLoading() {}
 }
 
-private struct StubAdapter: SourceAdapter {
+private struct StubAdapter: BatchSourceAdapter {
     let id: SourceID = "test.source"
     let stations: [Station] = []
     let status: Int

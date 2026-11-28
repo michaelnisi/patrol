@@ -16,6 +16,10 @@ let package = Package(
             name: "MarineInstitute",
             targets: ["MarineInstitute"]
         ),
+        .library(
+            name: "Portus",
+            targets: ["Portus"]
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/hummingbird-project/hummingbird.git", from: "2.28.1"),
@@ -36,6 +40,14 @@ let package = Package(
         .testTarget(
             name: "MarineInstituteTests",
             dependencies: ["MarineInstitute", "Observations"]
+        ),
+        .target(
+            name: "Portus",
+            dependencies: ["Observations"]
+        ),
+        .testTarget(
+            name: "PortusTests",
+            dependencies: ["Portus", "Observations"]
         ),
         .target(
             name: "App",
