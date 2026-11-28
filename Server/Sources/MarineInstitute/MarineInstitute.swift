@@ -5,7 +5,7 @@ import Observations
 import FoundationNetworking
 #endif
 
-public struct MarineInstitute: SourceAdapter {
+public struct MarineInstitute: BatchSourceAdapter {
     public static let sourceID: SourceID = "ink.codes.Patrol.source.marine-institute"
 
     public static let lookbackHours = 6
