@@ -1,5 +1,5 @@
 {
-  "originHash" : "a0be9fa3c03f3ff59daa3a2a8a481cba2542042c05ef2890c7eb017561ca1a3a",
+  "originHash" : "135f3f8920afb80b512ce175b1d0d2bf660db0ffc6b3f52fb47bbe66249f5a4b",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -215,6 +215,15 @@
       "state" : {
         "revision" : "640e5755b5826f4437eaeedd366fd776737db62c",
         "version" : "1.9.0"
+      }
+    },
+    {
+      "identity" : "valkey-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/valkey-io/valkey-swift",
+      "state" : {
+        "revision" : "541f50f8cb89fe8e15dbb50331be45f60a1d2f98",
+        "version" : "1.6.0"
       }
     }
   ],

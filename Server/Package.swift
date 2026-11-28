@@ -5,7 +5,7 @@ import PackageDescription
 let package = Package(
     name: "Server",
     platforms: [
-        .macOS(.v14)
+        .macOS(.v15)
     ],
     products: [
         .library(
@@ -20,9 +20,18 @@ let package = Package(
             name: "Portus",
             targets: ["Portus"]
         ),
+        .library(
+            name: "ObservationStore",
+            targets: ["ObservationStore"]
+        ),
+        .library(
+            name: "ValkeyStore",
+            targets: ["ValkeyStore"]
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/hummingbird-project/hummingbird.git", from: "2.28.1"),
+        .package(url: "https://github.com/valkey-io/valkey-swift", from: "1.6.0"),
         .package(path: "../Core"),
     ],
     targets: [
@@ -48,6 +57,25 @@ let package = Package(
         .testTarget(
             name: "PortusTests",
             dependencies: ["Portus", "Observations"]
+        ),
+        .target(
+            name: "ObservationStore",
+            dependencies: ["Observations"]
+        ),
+        .testTarget(
+            name: "ObservationStoreTests",
+            dependencies: ["ObservationStore", "Observations"]
+        ),
+        .target(
+            name: "ValkeyStore",
+            dependencies: [
+                "ObservationStore",
+                .product(name: "Valkey", package: "valkey-swift"),
+            ]
+        ),
+        .testTarget(
+            name: "ValkeyStoreTests",
+            dependencies: ["ValkeyStore", "ObservationStore"]
         ),
         .target(
             name: "App",
