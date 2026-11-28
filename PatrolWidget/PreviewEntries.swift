@@ -52,6 +52,32 @@ extension PreviewState {
         )
     )
 
+    static let missingWind = PreviewState(
+        name: "Missing wind",
+        entry: SurfEntry(
+            date: .now,
+            place: MockData.SurfEntry.makePlace(),
+            status: .ok,
+            wave: MockData.SurfEntry.makeWave(),
+            wind: nil,
+            tide: nil,
+            light: nil
+        )
+    )
+
+    static let partialWave = PreviewState(
+        name: "Partial wave",
+        entry: SurfEntry(
+            date: .now,
+            place: MockData.SurfEntry.makePlace(),
+            status: .ok,
+            wave: .init(max: nil, middle: 3.4, period: 13.3, direction: nil),
+            wind: nil,
+            tide: nil,
+            light: nil
+        )
+    )
+
     static let noData = PreviewState(
         name: "No data",
         entry: MockData.SurfEntry.makeSurfEntry(status: .error)
@@ -63,6 +89,8 @@ extension SurfEntry {
     static var longPlaceName: SurfEntry { PreviewState.longPlaceName.entry }
     static var noGust: SurfEntry { PreviewState.noGust.entry }
     static var highSurf: SurfEntry { PreviewState.highSurf.entry }
+    static var missingWind: SurfEntry { PreviewState.missingWind.entry }
+    static var partialWave: SurfEntry { PreviewState.partialWave.entry }
     static var noData: SurfEntry { PreviewState.noData.entry }
 }
 #endif

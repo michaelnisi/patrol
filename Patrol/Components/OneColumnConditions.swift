@@ -12,8 +12,10 @@ struct OneColumnConditions: View {
                 WaveRows(wave: surfEntry.wave)
             }
 
-            Section("Wind") {
-                WindRows(wind: surfEntry.wind)
+            if let wind = surfEntry.wind {
+                Section("Wind") {
+                    WindRows(wind: wind)
+                }
             }
 
             Section {

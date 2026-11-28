@@ -23,10 +23,12 @@ struct WaveView: View {
             }
         }
         .overlay(alignment: .bottom) {
-            DirectionIndicator(
-                degrees: wave.direction.degrees,
-                direction: wave.direction.formatted()
-            )
+            if let direction = wave.direction {
+                DirectionIndicator(
+                    degrees: direction.degrees,
+                    direction: direction.formatted()
+                )
+            }
         }
         .fontDesign(.rounded)
         .accessibilityElement(children: .ignore)

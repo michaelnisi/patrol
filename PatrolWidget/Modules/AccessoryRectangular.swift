@@ -11,9 +11,11 @@ struct AccessoryRectangular: View {
                 "\(Image(systemName: "water.waves")) \(Text(entry.wave.middle.feet()).fontWeight(.black)) @ \(entry.wave.period.seconds())"
             )
 
-            Text(
-                "\(Image(systemName: "wind")) \(Text(entry.wind.direction.formatted()).fontWeight(.black)) \(entry.wind.speed.current.knots())"
-            )
+            if let wind = entry.wind {
+                Text(
+                    "\(Image(systemName: "wind")) \(Text(wind.direction.formatted()).fontWeight(.black)) \(wind.speed.current.knots())"
+                )
+            }
 
             footer
         }
@@ -36,5 +38,7 @@ struct AccessoryRectangular: View {
     SurfEntry.longPlaceName
     SurfEntry.noGust
     SurfEntry.highSurf
+    SurfEntry.missingWind
+    SurfEntry.partialWave
 }
 #endif

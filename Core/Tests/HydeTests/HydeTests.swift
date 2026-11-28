@@ -78,8 +78,8 @@ final class HydeTests: XCTestCase {
             Data(hvideSandeHTML.utf8), mimeType: "text/html", for: place)
 
         XCTAssertEqual(entry.wave.max, 2.84)
-        XCTAssertEqual(entry.wave.direction.cardinal, .southWest)
-        XCTAssertEqual(entry.wind.speed.current, 12.2)
+        XCTAssertEqual(entry.wave.direction?.cardinal, .southWest)
+        XCTAssertEqual(entry.wind?.speed.current, 12.2)
     }
 
     private func failure(decoding html: String, for place: Place) async -> Error? {

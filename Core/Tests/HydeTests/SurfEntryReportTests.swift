@@ -13,7 +13,7 @@ final class SurfEntryReportTests: XCTestCase {
         XCTAssertEqual(wave?.max, 2)
         XCTAssertEqual(wave?.middle, 1.2)
         XCTAssertEqual(wave?.period, 8)
-        XCTAssertEqual(wave?.direction.cardinal, .northWest)
+        XCTAssertEqual(wave?.direction?.cardinal, .northWest)
     }
 
     func testWaveInitFailsWhenDirectionMissing() {
@@ -68,7 +68,7 @@ final class SurfEntryReportTests: XCTestCase {
         let report = Report.Wind(speed: .init(gust: 15, middle: 7, current: 8), direction: "SV")
         let wind = SurfEntry.Wind(report: report)
 
-        XCTAssertEqual(wind?.direction.cardinal, .southWest)
+        XCTAssertEqual(wind?.direction?.cardinal, .southWest)
         XCTAssertEqual(wind?.speed.current, 8)
     }
 
@@ -109,7 +109,7 @@ final class SurfEntryReportTests: XCTestCase {
         let entry = SurfEntry(report: report, place: place)
 
         XCTAssertNotNil(entry)
-        XCTAssertNil(entry?.wind.speed.gust)
+        XCTAssertNil(entry?.wind?.speed.gust)
     }
 
     func testSurfEntryInitFailsWhenReportIsNil() {

@@ -12,9 +12,11 @@ struct SurfSpot: View {
         Group {
             if let surfEntry = surfProvider.surfEntry, surfEntry.place.id == place.id {
                 TabView {
-                    WindView(name: surfEntry.place.name, date: surfEntry.date, wind: surfEntry.wind)
-                        .containerBackground(Color.accentColor.gradient, for: .tabView)
-                        .padding(.top)
+                    if let wind = surfEntry.wind {
+                        WindView(name: surfEntry.place.name, date: surfEntry.date, wind: wind)
+                            .containerBackground(Color.accentColor.gradient, for: .tabView)
+                            .padding(.top)
+                    }
 
                     WaveView(name: surfEntry.place.name, date: surfEntry.date, wave: surfEntry.wave)
                         .containerBackground(Color.accentColor.gradient, for: .tabView)

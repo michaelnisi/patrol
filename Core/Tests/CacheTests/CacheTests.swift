@@ -49,6 +49,24 @@ final class CacheTests: XCTestCase {
         XCTAssertEqual(fetched, entry)
     }
 
+    func testEntryWithGapsRoundTripsThroughTheCache() async {
+        let cache = Cache(userDefaults: userDefaults)
+        let entry = SurfEntry(
+            date: .now,
+            place: makePlace(),
+            status: .ok,
+            wave: .init(max: nil, middle: 0.8, period: 8, direction: nil),
+            wind: nil,
+            tide: nil,
+            light: nil
+        )
+
+        await cache.setConditions(entry)
+        let fetched = await cache.conditions(matching: entry.place)
+
+        XCTAssertEqual(fetched, entry)
+    }
+
     func testConditionsMatchingNewerReturnsValueWhenFresh() async {
         let cache = Cache(userDefaults: userDefaults)
         let now = Date.now

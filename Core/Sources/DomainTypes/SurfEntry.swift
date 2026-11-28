@@ -6,12 +6,12 @@ public struct SurfEntry: Identifiable, Hashable, Sendable, Codable {
     }
 
     public struct Wave: Hashable, Sendable, Codable {
-        public let max: Double
-        public let middle: Double
-        public let period: Double
-        public let direction: Direction
+        public let max: Double?
+        public let middle: Double?
+        public let period: Double?
+        public let direction: Direction?
 
-        public init(max: Double, middle: Double, period: Double, direction: Direction) {
+        public init(max: Double?, middle: Double?, period: Double?, direction: Direction?) {
             self.max = max
             self.middle = middle
             self.period = period
@@ -22,10 +22,10 @@ public struct SurfEntry: Identifiable, Hashable, Sendable, Codable {
     public struct Wind: Hashable, Sendable, Codable {
         public struct Speed: Hashable, Sendable, Codable {
             public let gust: Double?
-            public let middle: Double
-            public let current: Double
+            public let middle: Double?
+            public let current: Double?
 
-            public init(gust: Double?, middle: Double, current: Double) {
+            public init(gust: Double?, middle: Double?, current: Double?) {
                 self.gust = gust
                 self.middle = middle
                 self.current = current
@@ -33,9 +33,9 @@ public struct SurfEntry: Identifiable, Hashable, Sendable, Codable {
         }
 
         public let speed: Speed
-        public let direction: Direction
+        public let direction: Direction?
 
-        public init(speed: Speed, direction: Direction) {
+        public init(speed: Speed, direction: Direction?) {
             self.speed = speed
             self.direction = direction
         }
@@ -45,7 +45,7 @@ public struct SurfEntry: Identifiable, Hashable, Sendable, Codable {
     public let place: Place
     public let status: Status
     public let wave: Wave
-    public let wind: Wind
+    public let wind: Wind?
     public let tide: Tide?
     public let light: Light?
 
@@ -66,7 +66,7 @@ public struct SurfEntry: Identifiable, Hashable, Sendable, Codable {
         place: Place,
         status: Status,
         wave: Wave,
-        wind: Wind,
+        wind: Wind?,
         tide: Tide?,
         light: Light?
     ) {

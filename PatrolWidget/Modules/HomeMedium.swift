@@ -11,7 +11,7 @@ struct HomeMedium: View {
         entry.wave
     }
 
-    var wind: SurfEntry.Wind {
+    var wind: SurfEntry.Wind? {
         entry.wind
     }
 
@@ -33,28 +33,34 @@ struct HomeMedium: View {
                     }
                 }
                 .overlay(alignment: .bottom) {
-                    DirectionIndicator(
-                        degrees: wave.direction.degrees,
-                        direction: wave.direction.formatted()
-                    )
+                    if let direction = wave.direction {
+                        DirectionIndicator(
+                            degrees: direction.degrees,
+                            direction: direction.formatted()
+                        )
+                    }
                 }
                 Spacer()
-                SurfGauge(
-                    value: wind.speed.middle,
-                    total: wind.speed.gust ?? wind.speed.middle,
-                    tint: .teal
-                ) {
-                    wind.speed.middle.knotsText()
-                        .font(.title2)
-                        .fontWeight(.black)
+                if let wind {
+                    SurfGauge(
+                        value: wind.speed.middle,
+                        total: wind.speed.gust ?? wind.speed.middle,
+                        tint: .teal
+                    ) {
+                        wind.speed.middle.knotsText()
+                            .font(.title2)
+                            .fontWeight(.black)
+                    }
+                    .overlay(alignment: .bottom) {
+                        if let direction = wind.direction {
+                            DirectionIndicator(
+                                degrees: direction.degrees,
+                                direction: direction.formatted()
+                            )
+                        }
+                    }
+                    Spacer()
                 }
-                .overlay(alignment: .bottom) {
-                    DirectionIndicator(
-                        degrees: wind.direction.degrees,
-                        direction: wind.direction.formatted()
-                    )
-                }
-                Spacer()
             }
 
             HomeFooter(entry: entry)
@@ -72,6 +78,8 @@ struct HomeMedium: View {
     SurfEntry.longPlaceName
     SurfEntry.noGust
     SurfEntry.highSurf
+    SurfEntry.missingWind
+    SurfEntry.partialWave
 }
 #endif
 #endif
