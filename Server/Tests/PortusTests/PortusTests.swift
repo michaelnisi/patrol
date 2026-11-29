@@ -100,14 +100,14 @@ struct PortusTests {
     func fetchesEveryStation() async throws {
         let observations = try await adapter.observations(using: session(HealthyStub.self))
 
-        #expect(observations.map(\.station.key) == ["2242", "2136"])
+        #expect(observations.map(\.station.key) == ["2242", "2242", "2136", "2136"])
     }
 
     @Test("one failing station does not keep the others from being returned")
     func failingStationLeavesOthers() async throws {
         let observations = try await adapter.observations(using: session(FailingStub.self))
 
-        #expect(observations.map(\.station.key) == ["2242"])
+        #expect(observations.map(\.station.key) == ["2242", "2242"])
     }
 
     @Test("when every station fails the refresh fails")
@@ -184,7 +184,7 @@ struct PortusTests {
                 == "https://portus.puertos.es/portussvr/api/estaciones/rt/WAVE?locale=en")
     }
 
-    @Test("newest readings are one POST per station with the wave variable in the body")
+    @Test("newest readings are one POST per station asking for wave and wind together")
     func readingRequest() throws {
         let request = try adapter.request(for: station)
 
@@ -192,7 +192,7 @@ struct PortusTests {
         #expect(
             request.url?.absoluteString
                 == "https://portus.puertos.es/portussvr/api/lastData/station/2242?locale=en")
-        #expect(request.httpBody == Data(#"["WAVE"]"#.utf8))
+        #expect(request.httpBody == Data(#"["WAVE","WIND"]"#.utf8))
         #expect(request.value(forHTTPHeaderField: "Content-Type") == "application/json")
     }
 
@@ -233,7 +233,7 @@ struct PortusTests {
         let observations = try adapter.observations(
             from: Fixture.reading, mimeType: json, station: station)
 
-        #expect(observations.map(\.station) == [station])
+        #expect(observations.map(\.station) == [station, station])
     }
 
     @Test("a buoy that does not report a maximum height at all still yields its other values")
@@ -247,6 +247,96 @@ struct PortusTests {
         #expect(wave.significantHeight == 0.7)
         #expect(wave.period == 3.52)
         #expect(wave.direction == 119)
+    }
+
+    private func winds(in observations: [Observation]) -> [WindObservation] {
+        observations.compactMap {
+            guard case .wind(let wind) = $0 else {
+                return nil
+            }
+
+            return wind
+        }
+    }
+
+    @Test("wind speed is divided by its factor and the direction stays degrees from true north")
+    func windScalesByFactor() throws {
+        let observations = try adapter.observations(
+            from: Fixture.reading, mimeType: json, station: station)
+
+        let wind = try #require(winds(in: observations).first)
+
+        #expect(wind.speed == 4.45)
+        #expect(wind.direction == 250)
+    }
+
+    @Test("the source has no gust column, so the gust stays absent")
+    func gustStaysNil() throws {
+        let observations = try adapter.observations(
+            from: Fixture.reading, mimeType: json, station: station)
+
+        let wind = try #require(winds(in: observations).first)
+
+        #expect(wind.gust == nil)
+    }
+
+    @Test("wind carries the requested station and the time of the shared reading")
+    func windStationAndDate() throws {
+        let observations = try adapter.observations(
+            from: Fixture.reading, mimeType: json, station: station)
+
+        let wind = try #require(winds(in: observations).first)
+        let wave = try #require(waves(in: observations).first)
+
+        #expect(wind.station == station)
+        #expect(wind.date == wave.date)
+    }
+
+    @Test("a calm reading stays zero instead of reading as absent")
+    func calmStaysZero() throws {
+        let observations = try adapter.observations(
+            from: Fixture.readingWithCalmWind, mimeType: json, station: station)
+
+        let wind = try #require(winds(in: observations).first)
+
+        #expect(wind.speed == 0)
+        #expect(wind.direction == 349)
+    }
+
+    @Test("a buoy without wind columns still yields its waves and no wind")
+    func buoyWithoutWindSensor() throws {
+        let observations = try adapter.observations(
+            from: Fixture.readingWithoutWindColumns, mimeType: json, station: station)
+
+        #expect(waves(in: observations).count == 1)
+        #expect(winds(in: observations).isEmpty)
+    }
+
+    @Test("a buoy reporting only half of its wind still yields its waves, and no wind")
+    func halfAWindReportKeepsTheWaves() throws {
+        let observations = try adapter.observations(
+            from: Fixture.readingWithOnlyWindSpeed, mimeType: json, station: station)
+
+        #expect(waves(in: observations).count == 1)
+        #expect(winds(in: observations).isEmpty)
+    }
+
+    @Test("a wind value that is not a number never costs a buoy its waves")
+    func unreadableWindKeepsTheWaves() throws {
+        let observations = try adapter.observations(
+            from: Fixture.readingWithUnreadableWind, mimeType: json, station: station)
+
+        #expect(waves(in: observations).count == 1)
+        #expect(winds(in: observations).isEmpty)
+    }
+
+    @Test("a reading whose wind was not measured yields no wind observation")
+    func unmeasuredWindYieldsNothing() throws {
+        let observations = try adapter.observations(
+            from: Fixture.readingWithUnmeasuredWind, mimeType: json, station: station)
+
+        #expect(waves(in: observations).count == 1)
+        #expect(winds(in: observations).isEmpty)
     }
 
     @Test("a reading without any values yields no observation")
