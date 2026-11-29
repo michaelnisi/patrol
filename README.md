@@ -15,11 +15,11 @@ Built for watchOS 26 ⌚️ and iOS 📱 (the iPhone app itself targets iOS 27).
 
 ## Architecture
 
-Conditions come from pluggable sources; Hyde is the first. Every surface asks the coordinator for conditions and reads what it wrote to the shared cache.
+Conditions come from pluggable sources; today the one plugin is a thin client of our Server, which reads the sources. Every surface asks the coordinator for conditions and reads what it wrote to the shared cache.
 
 ```mermaid
 flowchart TD
-    A["Source plugin<br/>(Hyde)"] --> B["ConditionsCoordinator<br/>fetch, freshness policy, background downloads"]
+    A["Source plugin<br/>(our Server)"] --> B["ConditionsCoordinator<br/>fetch, freshness policy, background downloads"]
     B --> C["Cache<br/>shared App Group storage"]
     C --> D1["Watch app"]
     C --> D2["Watch complications"]
@@ -30,7 +30,7 @@ flowchart TD
 
 ## Repository layout
 
-- `Core/`: Swift package with the shared logic and no UI: domain types, the plugin protocol, cache, the Hyde source, the coordinator, and reusable surf views.
+- `Core/`: Swift package with the shared logic and no UI: domain types, the plugin protocol, cache, the Server-backed plugin, the coordinator, and reusable surf views.
 - `Patrol/`: the iOS and iPadOS app, which hosts the Watch app and the iOS widget extension.
 - `PatrolWatchApp/`: the watchOS app.
 - `PatrolWidget/`: the WidgetKit extension, built for both watchOS and iOS.
