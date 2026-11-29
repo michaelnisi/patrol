@@ -41,6 +41,26 @@ final class Counter: Sendable {
     }
 }
 
+actor SlowKeyValueStore: KeyValueStore {
+    private let base: InMemoryKeyValueStore
+
+    init(now: @escaping @Sendable () -> Date) {
+        base = InMemoryKeyValueStore(now: now)
+    }
+
+    func value(for key: String) async throws -> Data? {
+        for _ in 0..<10 {
+            await Task.yield()
+        }
+
+        return try await base.value(for: key)
+    }
+
+    func set(_ value: Data, for key: String, expiresIn lifetime: Duration) async throws {
+        try await base.set(value, for: key, expiresIn: lifetime)
+    }
+}
+
 enum Sample {
     static let source: SourceID = "test.source"
 

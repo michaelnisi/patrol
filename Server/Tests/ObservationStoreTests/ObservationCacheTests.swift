@@ -168,6 +168,40 @@ struct ObservationCacheTests {
         #expect(try await cache.reading(at: Sample.id("b")) == nil)
     }
 
+    @Test("a date keeps its fractional seconds, so the same reading is recognized as the same moment")
+    func fractionalSecondsSurvive() async throws {
+        let cache = try await prepared()
+        let moment = Sample.start.addingTimeInterval(0.5)
+
+        try await cache.store([.wave(Sample.wave(at: moment, height: 2, period: 9))])
+        try await cache.store([.wave(Sample.wave(at: moment, height: nil, period: nil))])
+
+        let stored = try await wave(in: cache)
+
+        #expect(stored?.date == moment)
+        #expect(stored?.significantHeight == 2)
+        #expect(stored?.period == 9)
+    }
+
+    @Test("overlapping stores for one station both land")
+    func overlappingStores() async throws {
+        let cache = ObservationCache(
+            store: SlowKeyValueStore(now: { clock.now }), now: { clock.now })
+
+        try await cache.replaceStations(of: Sample.source, with: [Sample.station("a")])
+
+        async let height: Void = cache.store([.wave(Sample.wave(height: 2))])
+        async let period: Void = cache.store([.wave(Sample.wave(period: 9))])
+
+        try await height
+        try await period
+
+        let stored = try await wave(in: cache)
+
+        #expect(stored?.significantHeight == 2)
+        #expect(stored?.period == 9)
+    }
+
     @Test("an observation for a station nobody lists is not served")
     func unlistedStation() async throws {
         let cache = try await prepared()
@@ -189,9 +223,9 @@ struct ObservationCacheTests {
             .wind(Sample.wind(speed: 7)),
         ])
 
-        let stations = try await store.value(for: "patrol:v1:stations/test.source")
+        let stations = try await store.value(for: "patrol:v2:stations/test.source")
         let observations = try await store.value(
-            for: "patrol:v1:observations/test.source/a")
+            for: "patrol:v2:observations/test.source/a")
 
         #expect(
             stations.flatMap { String(decoding: $0, as: UTF8.self) }
@@ -199,7 +233,7 @@ struct ObservationCacheTests {
         )
         #expect(
             observations.flatMap { String(decoding: $0, as: UTF8.self) }
-                == #"{"wave":{"date":"2023-11-14T22:13:20Z","period":13.28,"significantHeight":3.4,"station":{"key":"a","source":"test.source"}},"wind":{"date":"2023-11-14T22:13:20Z","speed":7,"station":{"key":"a","source":"test.source"}}}"#
+                == #"{"wave":{"date":721692800,"period":13.28,"significantHeight":3.4,"station":{"key":"a","source":"test.source"}},"wind":{"date":721692800,"speed":7,"station":{"key":"a","source":"test.source"}}}"#
         )
     }
 }

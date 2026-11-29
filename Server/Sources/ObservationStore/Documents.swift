@@ -19,7 +19,7 @@ struct StationObservations: Codable, Equatable {
 }
 
 enum Key {
-    static let prefix = "patrol:v1:"
+    static let prefix = "patrol:v2:"
 
     static func stations(of source: SourceID) -> String {
         "\(prefix)stations/\(source.rawValue)"
@@ -35,17 +35,12 @@ enum Codec {
         let encoder = JSONEncoder()
 
         encoder.outputFormatting = [.sortedKeys]
-        encoder.dateEncodingStrategy = .iso8601
 
         return try encoder.encode(value)
     }
 
     static func decode<Value: Decodable>(_ type: Value.Type, from data: Data) throws -> Value {
-        let decoder = JSONDecoder()
-
-        decoder.dateDecodingStrategy = .iso8601
-
-        return try decoder.decode(type, from: data)
+        try JSONDecoder().decode(type, from: data)
     }
 }
 

@@ -12,6 +12,8 @@ public actor ObservationCache {
 
     private let now: @Sendable () -> Date
 
+    private var lastStore: Task<Void, any Error>?
+
     public init(
         store: any KeyValueStore,
         maxAge: TimeInterval = ObservationCache.defaultMaxAge,
@@ -23,6 +25,20 @@ public actor ObservationCache {
     }
 
     public func store(_ observations: [Observation]) async throws {
+        let previous = lastStore
+
+        let write = Task {
+            _ = await previous?.result
+
+            try await self.write(observations)
+        }
+
+        lastStore = write
+
+        try await write.value
+    }
+
+    private func write(_ observations: [Observation]) async throws {
         var incoming: [StationID: StationObservations] = [:]
 
         for observation in observations {

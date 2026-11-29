@@ -47,6 +47,14 @@ struct RedisURLTests {
         #expect(url.hostAndPort == "host:6380")
     }
 
+    @Test("an IPv6 host keeps its brackets in the host and port")
+    func ipv6HostAndPort() throws {
+        let url = try RedisURL("redis://secret@[fdaa::1]:6379")
+
+        #expect(url.host == "fdaa::1")
+        #expect(url.hostAndPort == "[fdaa::1]:6379")
+    }
+
     @Test("rediss is rejected instead of silently connecting without TLS")
     func rejectsTLSScheme() {
         #expect(throws: RedisURL.ParseError.unsupportedScheme("rediss")) {

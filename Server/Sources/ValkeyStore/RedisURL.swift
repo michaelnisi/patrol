@@ -25,7 +25,7 @@ public struct RedisURL: Equatable {
     public let password: String?
 
     public var hostAndPort: String {
-        "\(host):\(port)"
+        host.contains(":") ? "[\(host)]:\(port)" : "\(host):\(port)"
     }
 
     public init(_ string: String) throws {
@@ -39,7 +39,7 @@ public struct RedisURL: Equatable {
             throw ParseError.unsupportedScheme(components.scheme)
         }
 
-        self.host = host
+        self.host = host.trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
         self.port = components.port ?? 6379
 
         switch (components.user, components.password) {

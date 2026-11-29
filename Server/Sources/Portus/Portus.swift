@@ -10,6 +10,8 @@ public struct Portus: SourceAdapter {
 
     static let locale = "en"
 
+    static let maxConcurrentRequests = 8
+
     static let apiPath = "/portussvr/api"
 
     public var id: SourceID {
@@ -26,18 +28,44 @@ public struct Portus: SourceAdapter {
 
     public func observations(using session: URLSession) async throws -> [Observation] {
         let stations = try await stations(using: session)
+        let outcomes = await outcomes(of: stations, using: session)
 
-        let readings = try await withThrowingTaskGroup(of: (Int, [Observation]).self) { group in
+        let readings = outcomes.compactMap { try? $0.get() }
+        let failures = outcomes.compactMap { $0.failure }
+
+        if readings.isEmpty, let failure = failures.first {
+            throw failure
+        }
+
+        return readings.flatMap { $0 }
+    }
+
+    private func outcomes(of stations: [Station], using session: URLSession) async
+        -> [Result<[Observation], any Error>]
+    {
+        await withTaskGroup(of: (Int, Result<[Observation], any Error>).self) { group in
+            var outcomes = [Result<[Observation], any Error>?](repeating: nil, count: stations.count)
+
             for (index, station) in stations.enumerated() {
+                if index >= Self.maxConcurrentRequests, let (finished, outcome) = await group.next() {
+                    outcomes[finished] = outcome
+                }
+
                 group.addTask {
-                    (index, try await observations(for: station.id, using: session))
+                    do {
+                        return (index, .success(try await observations(for: station.id, using: session)))
+                    } catch {
+                        return (index, .failure(error))
+                    }
                 }
             }
 
-            return try await group.reduce(into: [(Int, [Observation])]()) { $0.append($1) }
-        }
+            for await (finished, outcome) in group {
+                outcomes[finished] = outcome
+            }
 
-        return readings.sorted { $0.0 < $1.0 }.flatMap(\.1)
+            return outcomes.compactMap { $0 }
+        }
     }
 
     func observations(for station: StationID, using session: URLSession) async throws
@@ -88,5 +116,15 @@ extension Portus {
         }
 
         return url
+    }
+}
+
+extension Result {
+    fileprivate var failure: Failure? {
+        guard case .failure(let error) = self else {
+            return nil
+        }
+
+        return error
     }
 }
