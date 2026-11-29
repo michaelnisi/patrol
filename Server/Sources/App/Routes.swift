@@ -6,6 +6,10 @@ import ObservationStore
 import Observations
 
 struct Routes: Sendable {
+    static let maxPlacesPerRequest = 50
+
+    static let cacheControl = "public, max-age=60"
+
     let cache: ObservationCache
 
     let sources: [SourceID]
@@ -55,6 +59,11 @@ struct Routes: Sendable {
             throw HTTPError(.badRequest, message: "Ask for places with place=<place url>.")
         }
 
+        guard values.count <= Self.maxPlacesPerRequest else {
+            throw HTTPError(
+                .badRequest, message: "Ask for at most \(Self.maxPlacesPerRequest) places.")
+        }
+
         var seen: Set<PlaceID> = []
 
         return try values.compactMap { value in
@@ -75,7 +84,7 @@ struct Routes: Sendable {
 
         return Response(
             status: .ok,
-            headers: [.contentType: "application/json"],
+            headers: [.contentType: "application/json", .cacheControl: Self.cacheControl],
             body: .init(byteBuffer: ByteBuffer(bytes: data))
         )
     }

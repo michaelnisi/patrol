@@ -31,6 +31,8 @@ public actor SourceRefresher {
 
     private let sleep: @Sendable (Duration) async throws -> Void
 
+    private let onOutcome: @Sendable (SourceID, RefreshOutcome) -> Void
+
     private var recorded: [SourceID: RefreshOutcome] = [:]
 
     public init(
@@ -40,13 +42,15 @@ public actor SourceRefresher {
         now: @escaping @Sendable () -> Date = { Date() },
         sleep: @escaping @Sendable (Duration) async throws -> Void = {
             try await Task.sleep(for: $0)
-        }
+        },
+        onOutcome: @escaping @Sendable (SourceID, RefreshOutcome) -> Void = { _, _ in }
     ) {
         self.schedules = schedules
         self.cache = cache
         self.session = session
         self.now = now
         self.sleep = sleep
+        self.onOutcome = onOutcome
     }
 
     public func outcomes() -> [SourceID: RefreshOutcome] {
@@ -61,10 +65,16 @@ public actor SourceRefresher {
             try await cache.store(observations)
             try await cache.replaceStations(of: adapter.id, with: stations)
 
-            recorded[adapter.id] = .success(now(), observations: observations.count)
+            record(.success(now(), observations: observations.count), of: adapter.id)
         } catch {
-            recorded[adapter.id] = .failure(now(), String(describing: error))
+            record(.failure(now(), String(describing: error)), of: adapter.id)
         }
+    }
+
+    private func record(_ outcome: RefreshOutcome, of source: SourceID) {
+        recorded[source] = outcome
+
+        onOutcome(source, outcome)
     }
 
     public func run() async {

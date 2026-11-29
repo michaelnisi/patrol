@@ -174,6 +174,53 @@ struct ApplicationTests {
         }
     }
 
+    @Test("a request for too many places is rejected instead of costing a read for each")
+    func tooManyPlaces() async throws {
+        try await application().test(.router) { client in
+            let places = (0..<51).map { "place=\(place("p\($0)"))" }.joined(separator: "&")
+
+            try await client.execute(uri: "/conditions?\(places)", method: .get) { response in
+                #expect(response.status == .badRequest)
+            }
+        }
+    }
+
+    @Test("the largest allowed request is answered")
+    func largestRequest() async throws {
+        try await application().test(.router) { client in
+            let places = (0..<50).map { "place=\(place("p\($0)"))" }.joined(separator: "&")
+
+            try await client.execute(uri: "/conditions?\(places)", method: .get) { response in
+                let decoded = try decode(response.body)
+
+                #expect(response.status == .ok)
+                #expect(decoded.unavailable.count == 50)
+            }
+        }
+    }
+
+    @Test("places and conditions can be cached for a minute, errors and health cannot")
+    func cacheControl() async throws {
+        try await application().test(.router) { client in
+            try await client.execute(uri: "/places", method: .get) { response in
+                #expect(response.headers[.cacheControl] == "public, max-age=60")
+            }
+
+            try await client.execute(uri: "/conditions?place=\(place("a"))", method: .get) {
+                response in
+                #expect(response.headers[.cacheControl] == "public, max-age=60")
+            }
+
+            try await client.execute(uri: "/conditions", method: .get) { response in
+                #expect(response.headers[.cacheControl] == nil)
+            }
+
+            try await client.execute(uri: "/health", method: .get) { response in
+                #expect(response.headers[.cacheControl] == nil)
+            }
+        }
+    }
+
     @Test("DomainTypes encodes a Place on the server")
     func placeEncodes() throws {
         let place = Place(pluginID: "test", key: "spot", name: "Spot")
