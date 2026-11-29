@@ -37,6 +37,65 @@ enum Fixture {
           {"id":20,"nombreParametro":"Waves Mean coming-from direction","nombreColumna":"dmd","paramEseoo":"MeanDir","valor":"311","factor":1.0,"unidad":"º","paramQC":false,"variable":"WAVE","averia":false},
           {"id":32,"nombreParametro":"Mean Period Tm02","nombreColumna":"tm02","paramEseoo":"Tm02","valor":"1125","factor":100.0,"unidad":"s","paramQC":false,"variable":"WAVE","averia":false},
           {"id":17,"nombreParametro":"Maximum Waves Height","nombreColumna":"hmax","paramEseoo":"Hmax","valor":null,"factor":100.0,"unidad":"m","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":15,"nombreParametro":"Wind Speed","nombreColumna":"vv_md","paramEseoo":"WindSpeed","valor":"445","factor":100.0,"unidad":"m/s","paramQC":false,"variable":"WIND","averia":false},
+          {"id":16,"nombreParametro":"Wind coming-from Direction","nombreColumna":"dv_md","paramEseoo":"WindDir","valor":"250","factor":1.0,"unidad":"º","paramQC":false,"variable":"WIND","averia":false},
+          {"id":99,"nombreParametro":"Latitude","nombreColumna":"lat","paramEseoo":"lat","valor":"43.75244","factor":1.0,"unidad":"º","paramQC":false,"variable":"WAVE","averia":false}
+        ]}
+        """.utf8)
+
+    static let readingWithoutWindColumns = Data(
+        """
+        {"fecha":"2026-11-28 14:00:00.0","datos":[
+          {"id":34,"nombreParametro":"Peak Period","nombreColumna":"tp","paramEseoo":"Tp","valor":"1328","factor":100.0,"unidad":"s","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":13,"nombreParametro":"Significant Wave Height","nombreColumna":"hm0","paramEseoo":"Hm0","valor":"340","factor":100.0,"unidad":"m","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":21,"nombreParametro":"Waves Peak coming-from direction","nombreColumna":"dmd_p","paramEseoo":"MeanDirPeak","valor":"315","factor":1.0,"unidad":"º","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":20,"nombreParametro":"Waves Mean coming-from direction","nombreColumna":"dmd","paramEseoo":"MeanDir","valor":"311","factor":1.0,"unidad":"º","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":32,"nombreParametro":"Mean Period Tm02","nombreColumna":"tm02","paramEseoo":"Tm02","valor":"1125","factor":100.0,"unidad":"s","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":17,"nombreParametro":"Maximum Waves Height","nombreColumna":"hmax","paramEseoo":"Hmax","valor":null,"factor":100.0,"unidad":"m","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":99,"nombreParametro":"Latitude","nombreColumna":"lat","paramEseoo":"lat","valor":"43.75244","factor":1.0,"unidad":"º","paramQC":false,"variable":"WAVE","averia":false}
+        ]}
+        """.utf8)
+
+    static let readingWithOnlyWindSpeed = Data(
+        """
+        {"fecha":"2026-11-28 14:00:00.0","datos":[
+          {"id":34,"nombreParametro":"Peak Period","nombreColumna":"tp","paramEseoo":"Tp","valor":"1328","factor":100.0,"unidad":"s","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":13,"nombreParametro":"Significant Wave Height","nombreColumna":"hm0","paramEseoo":"Hm0","valor":"340","factor":100.0,"unidad":"m","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":21,"nombreParametro":"Waves Peak coming-from direction","nombreColumna":"dmd_p","paramEseoo":"MeanDirPeak","valor":"315","factor":1.0,"unidad":"º","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":20,"nombreParametro":"Waves Mean coming-from direction","nombreColumna":"dmd","paramEseoo":"MeanDir","valor":"311","factor":1.0,"unidad":"º","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":32,"nombreParametro":"Mean Period Tm02","nombreColumna":"tm02","paramEseoo":"Tm02","valor":"1125","factor":100.0,"unidad":"s","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":17,"nombreParametro":"Maximum Waves Height","nombreColumna":"hmax","paramEseoo":"Hmax","valor":null,"factor":100.0,"unidad":"m","paramQC":false,"variable":"WAVE","averia":false},
+          {"nombreColumna":"vv_md","valor":"445","factor":100.0,"variable":"WIND"},
+          {"id":99,"nombreParametro":"Latitude","nombreColumna":"lat","paramEseoo":"lat","valor":"43.75244","factor":1.0,"unidad":"º","paramQC":false,"variable":"WAVE","averia":false}
+        ]}
+        """.utf8)
+
+    static let readingWithCalmWind = Data(
+        """
+        {"fecha":"2026-11-28 14:00:00.0","datos":[
+          {"id":34,"nombreParametro":"Peak Period","nombreColumna":"tp","paramEseoo":"Tp","valor":"1328","factor":100.0,"unidad":"s","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":13,"nombreParametro":"Significant Wave Height","nombreColumna":"hm0","paramEseoo":"Hm0","valor":"340","factor":100.0,"unidad":"m","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":21,"nombreParametro":"Waves Peak coming-from direction","nombreColumna":"dmd_p","paramEseoo":"MeanDirPeak","valor":"315","factor":1.0,"unidad":"º","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":20,"nombreParametro":"Waves Mean coming-from direction","nombreColumna":"dmd","paramEseoo":"MeanDir","valor":"311","factor":1.0,"unidad":"º","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":32,"nombreParametro":"Mean Period Tm02","nombreColumna":"tm02","paramEseoo":"Tm02","valor":"1125","factor":100.0,"unidad":"s","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":17,"nombreParametro":"Maximum Waves Height","nombreColumna":"hmax","paramEseoo":"Hmax","valor":null,"factor":100.0,"unidad":"m","paramQC":false,"variable":"WAVE","averia":false},
+          {"nombreColumna":"vv_md","valor":"0","factor":100.0,"variable":"WIND"},
+          {"nombreColumna":"dv_md","valor":"349","factor":1.0,"variable":"WIND"},
+          {"id":99,"nombreParametro":"Latitude","nombreColumna":"lat","paramEseoo":"lat","valor":"43.75244","factor":1.0,"unidad":"º","paramQC":false,"variable":"WAVE","averia":false}
+        ]}
+        """.utf8)
+
+    static let readingWithUnmeasuredWind = Data(
+        """
+        {"fecha":"2026-11-28 14:00:00.0","datos":[
+          {"id":34,"nombreParametro":"Peak Period","nombreColumna":"tp","paramEseoo":"Tp","valor":"1328","factor":100.0,"unidad":"s","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":13,"nombreParametro":"Significant Wave Height","nombreColumna":"hm0","paramEseoo":"Hm0","valor":"340","factor":100.0,"unidad":"m","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":21,"nombreParametro":"Waves Peak coming-from direction","nombreColumna":"dmd_p","paramEseoo":"MeanDirPeak","valor":"315","factor":1.0,"unidad":"º","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":20,"nombreParametro":"Waves Mean coming-from direction","nombreColumna":"dmd","paramEseoo":"MeanDir","valor":"311","factor":1.0,"unidad":"º","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":32,"nombreParametro":"Mean Period Tm02","nombreColumna":"tm02","paramEseoo":"Tm02","valor":"1125","factor":100.0,"unidad":"s","paramQC":false,"variable":"WAVE","averia":false},
+          {"id":17,"nombreParametro":"Maximum Waves Height","nombreColumna":"hmax","paramEseoo":"Hmax","valor":null,"factor":100.0,"unidad":"m","paramQC":false,"variable":"WAVE","averia":false},
+          {"nombreColumna":"vv_md","valor":null,"factor":100.0,"variable":"WIND"},
+          {"nombreColumna":"dv_md","valor":null,"factor":1.0,"variable":"WIND"},
           {"id":99,"nombreParametro":"Latitude","nombreColumna":"lat","paramEseoo":"lat","valor":"43.75244","factor":1.0,"unidad":"º","paramQC":false,"variable":"WAVE","averia":false}
         ]}
         """.utf8)

@@ -7,6 +7,8 @@ extension Portus {
         static let maxHeight = "hmax"
         static let peakPeriod = "tp"
         static let meanDirection = "dmd"
+        static let windSpeed = "vv_md"
+        static let windDirection = "dv_md"
     }
 
     struct Reading: Decodable {
@@ -40,11 +42,17 @@ extension Portus {
             direction: try reading.measurement(Column.meanDirection)
         )
 
-        guard wave.hasMeasurements else {
-            return []
+        var observations: [Observation] = []
+
+        if wave.hasMeasurements {
+            observations.append(.wave(wave))
         }
 
-        return [.wave(wave)]
+        if let wind = try reading.wind(station: station, date: date), wind.hasMeasurements {
+            observations.append(.wind(wind))
+        }
+
+        return observations
     }
 
     static func date(from fecha: String) -> Date? {
@@ -65,6 +73,23 @@ extension Portus.Reading {
         }
 
         return try Self.measurement(of: datum)
+    }
+
+    func wind(station: StationID, date: Date) throws -> WindObservation? {
+        let reported = [Portus.Column.windSpeed, Portus.Column.windDirection]
+            .contains { datum($0) != nil }
+
+        guard reported else {
+            return nil
+        }
+
+        return WindObservation(
+            station: station,
+            date: date,
+            speed: try measurement(Portus.Column.windSpeed),
+            gust: nil,
+            direction: try measurement(Portus.Column.windDirection)
+        )
     }
 
     func measurementIfReported(_ column: String) throws -> Double? {
@@ -89,6 +114,12 @@ extension Portus.Reading {
         }
 
         return scaled / datum.factor
+    }
+}
+
+extension WindObservation {
+    fileprivate var hasMeasurements: Bool {
+        [speed, gust, direction].contains { $0 != nil }
     }
 }
 

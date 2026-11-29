@@ -100,7 +100,7 @@ extension Portus {
         var request = URLRequest(url: try url(path: "/lastData/station/\(station.key)"))
 
         request.httpMethod = "POST"
-        request.httpBody = try JSONEncoder().encode(["WAVE"])
+        request.httpBody = try JSONEncoder().encode(["WAVE", "WIND"])
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
 
