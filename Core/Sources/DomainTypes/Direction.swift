@@ -1,7 +1,7 @@
 import Foundation
 
 public struct Direction: Hashable, Equatable, Sendable, Codable {
-    public enum Cardinal: Sendable, Codable {
+    public enum Cardinal: Sendable, Codable, CaseIterable {
         case north
         case northNorthEast
         case northEast
@@ -61,6 +61,18 @@ public struct Direction: Hashable, Equatable, Sendable, Codable {
 
     public let cardinal: Cardinal
     public let degrees: Double
+}
+
+extension Direction {
+    public init(degreesFromNorth bearing: Double) {
+        let cardinals = Cardinal.allCases
+        let sector = 360.0 / Double(cardinals.count)
+        let normalized = bearing.truncatingRemainder(dividingBy: 360)
+        let positive = normalized < 0 ? normalized + 360 : normalized
+        let index = Int((positive / sector).rounded()) % cardinals.count
+
+        self.init(cardinal: cardinals[index])
+    }
 }
 
 extension Direction {
