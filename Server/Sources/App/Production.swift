@@ -1,0 +1,58 @@
+import Foundation
+import Hummingbird
+import MarineInstitute
+import ObservationStore
+import Observations
+import Portus
+import ServiceLifecycle
+import ValkeyStore
+
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+
+public enum RefreshInterval {
+    public static let portus = Duration.seconds(15 * 60)
+
+    public static let marineInstitute = Duration.seconds(10 * 60)
+}
+
+public func buildProductionApplication(
+    configuration: ServerConfiguration,
+    session: URLSession = .shared
+) -> some ApplicationProtocol {
+    let store: any KeyValueStore
+    var services: [any Service] = []
+
+    switch configuration.storage {
+    case .memory:
+        store = InMemoryKeyValueStore()
+    case .redis(let url):
+        let valkey = ValkeyKeyValueStore(url: url)
+
+        store = valkey
+        services.append(ValkeyService(store: valkey))
+    }
+
+    let cache = ObservationCache(store: store)
+    let portus = Portus()
+    let marineInstitute = MarineInstitute()
+
+    let refresher = SourceRefresher(
+        schedules: [
+            RefreshSchedule(adapter: portus, interval: RefreshInterval.portus),
+            RefreshSchedule(adapter: marineInstitute, interval: RefreshInterval.marineInstitute),
+        ],
+        cache: cache,
+        session: session
+    )
+
+    services.append(RefreshService(refresher: refresher))
+
+    return buildApplication(
+        cache: cache,
+        sources: [portus.id, marineInstitute.id],
+        configuration: .init(address: .hostname(configuration.host, port: configuration.port)),
+        services: services
+    )
+}

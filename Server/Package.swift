@@ -36,6 +36,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/hummingbird-project/hummingbird.git", from: "2.28.1"),
         .package(url: "https://github.com/valkey-io/valkey-swift", from: "1.6.0"),
+        .package(url: "https://github.com/swift-server/swift-service-lifecycle.git", from: "2.8.0"),
         .package(path: "../Core"),
     ],
     targets: [
@@ -101,8 +102,15 @@ let package = Package(
         .target(
             name: "App",
             dependencies: [
+                "Composition",
+                "MarineInstitute",
+                "ObservationStore",
+                "Observations",
+                "Portus",
+                "ValkeyStore",
                 .product(name: "Hummingbird", package: "hummingbird"),
                 .product(name: "DomainTypes", package: "Core"),
+                .product(name: "ServiceLifecycle", package: "swift-service-lifecycle"),
             ]
         ),
         .executableTarget(
@@ -113,6 +121,8 @@ let package = Package(
             name: "AppTests",
             dependencies: [
                 "App",
+                "ObservationStore",
+                "Observations",
                 .product(name: "HummingbirdTesting", package: "hummingbird"),
                 .product(name: "DomainTypes", package: "Core"),
             ]
