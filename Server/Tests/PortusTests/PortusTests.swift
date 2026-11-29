@@ -60,6 +60,16 @@ private final class FailingStub: StubProtocol, @unchecked Sendable {
     }
 }
 
+private final class UnavailableStub: StubProtocol, @unchecked Sendable {
+    override class var replies: [String: Reply] {
+        [
+            "/portussvr/api/estaciones/rt/WAVE": (200, Fixture.stationList),
+            "/portussvr/api/lastData/station/2242": (503, Data()),
+            "/portussvr/api/lastData/station/2136": (503, Data()),
+        ]
+    }
+}
+
 @Suite("Portus")
 struct PortusTests {
     private let adapter = Portus()
@@ -93,10 +103,17 @@ struct PortusTests {
         #expect(observations.map(\.station.key) == ["2242", "2136"])
     }
 
-    @Test("one failing station fails the whole refresh instead of returning a partial one")
-    func failingStationFailsRefresh() async {
+    @Test("one failing station does not keep the others from being returned")
+    func failingStationLeavesOthers() async throws {
+        let observations = try await adapter.observations(using: session(FailingStub.self))
+
+        #expect(observations.map(\.station.key) == ["2242"])
+    }
+
+    @Test("when every station fails the refresh fails")
+    func everyStationFailing() async {
         await #expect(throws: SourceFault.httpStatus(503)) {
-            try await adapter.observations(using: session(FailingStub.self))
+            try await adapter.observations(using: session(UnavailableStub.self))
         }
     }
 
