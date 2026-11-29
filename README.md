@@ -2,20 +2,20 @@
 
 A glance at your wrist or your Lock Screen tells you whether it's time to go.
 
-Wave height, period, and wind, live from weather stations, for the spots you pick.
+Wave height, period, and wind, live from offshore buoys, for the buoys you pick.
 
 Built for watchOS 26 ⌚️ and iOS 📱 (the iPhone app itself targets iOS 27).
 
 ## What's in it
 
-- **Watch app**: live wind and wave pages, with a place picker.
-- **Complications and widgets**: accessory widgets on the watch face, Lock Screen and Home Screen (small and medium) widgets on iPhone. Each widget shows the place you choose for it, or follows your default place.
-- **iPhone and iPad app**: browse every available place and open one for its current conditions; pull to refresh.
-- **Siri and Shortcuts**: "Patrol surf", "How is the surf at ‹place› in Patrol", and "Switch Patrol to ‹place›".
+- **Watch app**: live wind and wave pages for a buoy, with a buoy picker.
+- **Complications and widgets**: accessory widgets on the watch face, Lock Screen and Home Screen (small and medium) widgets on iPhone. Each widget shows the buoy you choose for it, or follows your default buoy.
+- **iPhone and iPad app**: browse every available buoy and open one for its current conditions; pull to refresh.
+- **Siri and Shortcuts**: "Patrol surf", "How is the surf at ‹buoy› in Patrol", and "Switch Patrol to ‹buoy›".
 
 ## Architecture
 
-Conditions come from pluggable sources; today the one plugin is a thin client of our Server, which reads the sources. Every surface asks the coordinator for conditions and reads what it wrote to the shared cache.
+The apps do not read the buoys themselves. They ask our Server for conditions through a thin plugin, and every surface asks the coordinator, which reads what it wrote to the shared cache.
 
 ```mermaid
 flowchart TD
@@ -28,6 +28,25 @@ flowchart TD
     C --> D5["Siri and Shortcuts"]
 ```
 
+The Server reads each buoy source on its own interval, keeps the latest observation per buoy in a Redis cache, composes it into the surf conditions the apps show, and serves them over two endpoints: `GET /places` lists the buoys and `GET /conditions` answers for the places you ask for. It runs on Fly.io behind Cloudflare, which caches the answers.
+
+```mermaid
+flowchart LR
+    S1["Puertos del Estado<br/>(Spanish buoys)"] --> R["Refresher<br/>per source, on an interval"]
+    S2["Marine Institute<br/>(Irish buoys)"] --> R
+    R --> K["Observation cache<br/>Redis"]
+    K --> M["Composition<br/>into surf conditions"]
+    M --> API["API<br/>/places and /conditions"]
+    API --> P["App plugin"]
+```
+
+## Data
+
+The buoy readings come from:
+
+- **Puertos del Estado**, the Spanish port authority's oceanographic network (Portus), for the buoys off Spain.
+- **The Marine Institute**, Ireland: the [Irish Weather Buoy Network](https://data.marine.ie/geonetwork/srv/eng/catalog.search#/metadata/ie.marine.data:dataset.2783), published under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Repository layout
 
 - `Core/`: Swift package with the shared logic and no UI: domain types, the plugin protocol, cache, the Server-backed plugin, the coordinator, and reusable surf views.
@@ -35,9 +54,9 @@ flowchart TD
 - `PatrolWatchApp/`: the watchOS app.
 - `PatrolWidget/`: the WidgetKit extension, built for both watchOS and iOS.
 - `PatrolIntents/`: Siri and Shortcuts intents, built into both apps.
-- `PatrolPlaces/`: the place picker's entity, shared by all targets.
-- `Server/`: Swift package with a Hummingbird backend and the source layer that parses sources into observations.
-- `scripts/`: git hooks.
+- `PatrolPlaces/`: the buoy picker's entity, shared by all targets.
+- `Server/`: Swift package with the Hummingbird backend: the source adapters that parse each buoy source, the Redis observation cache and its refresher, the composition into surf conditions, and the API.
+- `scripts/`: git hooks and the generator for the app's bundled buoy list.
 
 ## Development
 
@@ -48,10 +67,15 @@ make build         # build Core
 make test          # test Core
 make server-build  # build Server
 make server-test   # test Server
+make server-image  # build the Server's container image
+make server-deploy # deploy the Server to Fly.io
+make server-places # regenerate the app's bundled buoy list from the Server
 make install-hooks # once after cloning: format check before each commit
 ```
 
 The app and widgets build from Xcode.
+
+To run the Server locally, `cd Server && swift run Server`. It listens on `127.0.0.1:8080` and keeps its cache in memory; set `REDIS_URL` to use Redis, and `HOST` and `PORT` to change where it listens. Deployment, Cloudflare and the origin secret are described in `CLAUDE.md`.
 
 CI runs the Core and Server tests on macOS and Linux.
 
