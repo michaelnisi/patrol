@@ -1,5 +1,6 @@
 import Foundation
 import Hummingbird
+import Logging
 import MarineInstitute
 import ObservationStore
 import Observations
@@ -34,6 +35,7 @@ public func buildProductionApplication(
         services.append(ValkeyService(store: valkey))
     }
 
+    let logger = Logger(label: "Refresh")
     let cache = ObservationCache(store: store)
     let portus = Portus()
     let marineInstitute = MarineInstitute()
@@ -44,7 +46,15 @@ public func buildProductionApplication(
             RefreshSchedule(adapter: marineInstitute, interval: RefreshInterval.marineInstitute),
         ],
         cache: cache,
-        session: session
+        session: session,
+        onOutcome: { source, outcome in
+            switch outcome {
+            case .success(_, let observations):
+                logger.info("refreshed \(source.rawValue): \(observations) observations")
+            case .failure(_, let reason):
+                logger.error("refresh of \(source.rawValue) failed: \(reason)")
+            }
+        }
     )
 
     services.append(RefreshService(refresher: refresher))

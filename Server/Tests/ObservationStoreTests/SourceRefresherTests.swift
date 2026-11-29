@@ -175,3 +175,55 @@ struct SourceRefresherTests {
         #expect(await refresher.outcomes()[Sample.otherSource] != nil)
     }
 }
+
+@Suite("SourceRefresher outcomes")
+struct SourceRefresherOutcomeTests {
+    private let clock = TestClock(Sample.start)
+
+    private let session = URLSession(configuration: .ephemeral)
+
+    private func refresher(
+        cache: ObservationCache,
+        onOutcome: @escaping @Sendable (SourceID, RefreshOutcome) -> Void
+    ) -> SourceRefresher {
+        SourceRefresher(
+            schedules: [], cache: cache, session: session, now: { clock.now },
+            onOutcome: onOutcome)
+    }
+
+    @Test("every refresh reports its outcome, a success with the number of observations")
+    func reportsSuccess() async {
+        let reported = Mutex<[RefreshOutcome]>([])
+        let adapter = StubAdapter(
+            id: Sample.source,
+            stationList: [Sample.station("a")],
+            observationList: .success([.wave(Sample.wave(height: 2))])
+        )
+        let refresher = refresher(cache: Sample.cache(clock: clock)) { source, outcome in
+            reported.withLock { $0.append(outcome) }
+        }
+
+        await refresher.refresh(adapter)
+
+        #expect(reported.withLock { $0 } == [.success(Sample.start, observations: 1)])
+    }
+
+    @Test("a failing refresh reports the failure with its reason")
+    func reportsFailure() async {
+        let reported = Mutex<[RefreshOutcome]>([])
+        let adapter = StubAdapter(
+            id: Sample.source,
+            stationList: [Sample.station("a")],
+            observationList: .failure(.httpStatus(503))
+        )
+        let refresher = refresher(cache: Sample.cache(clock: clock)) { source, outcome in
+            reported.withLock { $0.append(outcome) }
+        }
+
+        await refresher.refresh(adapter)
+
+        #expect(
+            reported.withLock { $0 }
+                == [.failure(Sample.start, String(describing: SourceFault.httpStatus(503)))])
+    }
+}
