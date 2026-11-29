@@ -8,7 +8,7 @@ import FoundationNetworking
 public protocol ConditionsPlugin: Sendable {
     var id: PluginID { get }
     var places: [Place] { get }
-    var region: GeoRegion { get }
+    var region: GeoRegion? { get }
 
     func conditions(for place: Place, using session: URLSession) async throws -> SurfEntry
 }

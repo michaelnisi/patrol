@@ -96,6 +96,15 @@ final class PlaceRegistryTests: XCTestCase {
         XCTAssertEqual(region, second.region)
     }
 
+    func testRegionForPlaceIsNilWhenItsPluginHasNone() {
+        let plugin = makePlugin(region: nil)
+        let (registry, _) = makeRegistry(plugin: plugin)
+
+        let region = registry.region(for: plugin.places[0])
+
+        XCTAssertNil(region)
+    }
+
     func testRegionForPlaceIsNilWhenItsPluginIsGone() {
         let (registry, _) = makeRegistry(plugin: makePlugin())
         let orphan = Place(pluginID: "test.removed", key: "x", name: "X")

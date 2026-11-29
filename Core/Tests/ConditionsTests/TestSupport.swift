@@ -45,7 +45,7 @@ func makeEntry(date: Date = .now, place: Place = makePlace()) -> SurfEntry {
 struct StubPlugin: ConditionsPlugin, DeferredDownloadable {
     let id: PluginID
     let places: [Place]
-    let region: GeoRegion
+    let region: GeoRegion?
     let fetches = Counter()
     let decodes = Counter()
     let entry: @Sendable (Place) async throws -> SurfEntry
@@ -73,7 +73,7 @@ struct StubFault: Error {}
 func makePlugin(
     id: PluginID = stubPluginID,
     places: [Place] = [makePlace()],
-    region: GeoRegion = GeoRegion(latitude: 0, longitude: 0, radius: 0),
+    region: GeoRegion? = GeoRegion(latitude: 0, longitude: 0, radius: 0),
     entry: (@Sendable (Place) async throws -> SurfEntry)? = nil
 ) -> StubPlugin {
     StubPlugin(

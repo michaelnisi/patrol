@@ -1,6 +1,6 @@
 import Conditions
 import DomainTypes
-import Hyde
+import PatrolServer
 import SwiftUI
 import WidgetKit
 
@@ -91,7 +91,7 @@ extension SurfEntryProvider {
 
 extension SurfEntry {
     fileprivate static func fallback(
-        place: Place = Hyde.Station.hanstholm.place,
+        place: Place = PatrolServer.bundledPlaces[0],
         status: Status = .placeholder
     ) -> SurfEntry {
         SurfEntry(

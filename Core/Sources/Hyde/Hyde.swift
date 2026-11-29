@@ -29,7 +29,7 @@ public struct Hyde: ConditionsPlugin, DeferredDownloadable {
         Station.allCases.map(\.place)
     }
 
-    public var region: GeoRegion {
+    public var region: GeoRegion? {
         GeoRegion(latitude: 56.49, longitude: 8.29, radius: 75_000)
     }
 
