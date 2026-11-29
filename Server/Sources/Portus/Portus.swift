@@ -44,16 +44,20 @@ public struct Portus: SourceAdapter {
         -> [Result<[Observation], any Error>]
     {
         await withTaskGroup(of: (Int, Result<[Observation], any Error>).self) { group in
-            var outcomes = [Result<[Observation], any Error>?](repeating: nil, count: stations.count)
+            var outcomes = [Result<[Observation], any Error>?](
+                repeating: nil, count: stations.count)
 
             for (index, station) in stations.enumerated() {
-                if index >= Self.maxConcurrentRequests, let (finished, outcome) = await group.next() {
+                if index >= Self.maxConcurrentRequests, let (finished, outcome) = await group.next()
+                {
                     outcomes[finished] = outcome
                 }
 
                 group.addTask {
                     do {
-                        return (index, .success(try await observations(for: station.id, using: session)))
+                        return (
+                            index, .success(try await observations(for: station.id, using: session))
+                        )
                     } catch {
                         return (index, .failure(error))
                     }

@@ -168,7 +168,8 @@ struct ObservationCacheTests {
         #expect(try await cache.reading(at: Sample.id("b")) == nil)
     }
 
-    @Test("a date keeps its fractional seconds, so the same reading is recognized as the same moment")
+    @Test(
+        "a date keeps its fractional seconds, so the same reading is recognized as the same moment")
     func fractionalSecondsSurvive() async throws {
         let cache = try await prepared()
         let moment = Sample.start.addingTimeInterval(0.5)
