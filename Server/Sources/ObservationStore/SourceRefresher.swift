@@ -58,8 +58,8 @@ public actor SourceRefresher {
             let stations = try await adapter.stations(using: session)
             let observations = try await adapter.observations(using: session)
 
-            try await cache.replaceStations(of: adapter.id, with: stations)
             try await cache.store(observations)
+            try await cache.replaceStations(of: adapter.id, with: stations)
 
             recorded[adapter.id] = .success(now(), observations: observations.count)
         } catch {

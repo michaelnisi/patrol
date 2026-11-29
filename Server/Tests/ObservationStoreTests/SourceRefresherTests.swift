@@ -26,6 +26,24 @@ private struct StubAdapter: SourceAdapter {
     }
 }
 
+private struct RejectingObservationsStore: KeyValueStore {
+    struct Rejected: Error {}
+
+    let base: InMemoryKeyValueStore
+
+    func value(for key: String) async throws -> Data? {
+        try await base.value(for: key)
+    }
+
+    func set(_ value: Data, for key: String, expiresIn lifetime: Duration) async throws {
+        guard !key.contains("observations/") else {
+            throw Rejected()
+        }
+
+        try await base.set(value, for: key, expiresIn: lifetime)
+    }
+}
+
 @Suite("SourceRefresher")
 struct SourceRefresherTests {
     private let clock = TestClock(Sample.start)
@@ -111,6 +129,22 @@ struct SourceRefresherTests {
         let stations = try await cache.stations(of: Sample.source).map(\.id.key)
 
         #expect(stations == ["a"])
+    }
+
+    @Test("stations are not replaced when the observations cannot be stored")
+    func stationsKeptWhenObservationsCannotBeStored() async throws {
+        let base = InMemoryKeyValueStore(now: { clock.now })
+        let cache = Sample.cache(clock: clock, store: base)
+
+        try await cache.replaceStations(of: Sample.source, with: [Sample.station("old")])
+
+        let rejecting = ObservationCache(
+            store: RejectingObservationsStore(base: base), now: { clock.now })
+        let adapter = healthy()
+
+        await refresher([adapter], cache: rejecting).refresh(adapter)
+
+        #expect(try await cache.stations(of: Sample.source) == [Sample.station("old")])
     }
 
     @Test("running refreshes at once, keeps going after a failure and stops when cancelled")
