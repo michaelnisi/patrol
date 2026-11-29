@@ -266,6 +266,20 @@ struct ServerConfigurationTests {
         }
     }
 
+    @Test("the origin secret is read from the environment and absent by default")
+    func originSecret() throws {
+        #expect(try ServerConfiguration(environment: [:]).originSecret == nil)
+        #expect(
+            try ServerConfiguration(environment: ["ORIGIN_SECRET": "abc"]).originSecret == "abc")
+    }
+
+    @Test("an empty origin secret fails loudly instead of leaving the origin open")
+    func emptyOriginSecret() {
+        #expect(throws: ServerConfiguration.Fault.emptyOriginSecret) {
+            try ServerConfiguration(environment: ["ORIGIN_SECRET": ""])
+        }
+    }
+
     @Test("a redis url selects Redis storage")
     func redisStorage() throws {
         let configuration = try ServerConfiguration(
@@ -281,5 +295,106 @@ struct ServerConfigurationTests {
         #expect(throws: RedisURL.ParseError.unsupportedScheme("rediss")) {
             try ServerConfiguration(environment: ["REDIS_URL": "rediss://secret@host"])
         }
+    }
+}
+
+@Suite("OriginLock")
+struct OriginLockTests {
+    private let secret = "s3cret-value"
+
+    private func application(originSecret: String?) async throws -> some ApplicationProtocol {
+        buildApplication(
+            cache: try await makeCache(), sources: [source], originSecret: originSecret)
+    }
+
+    @Test("without the origin secret a request is refused")
+    func missingHeader() async throws {
+        try await application(originSecret: secret).test(.router) { client in
+            for uri in ["/places", "/conditions?place=\(place("a"))"] {
+                try await client.execute(uri: uri, method: .get) { response in
+                    #expect(response.status == .forbidden)
+                }
+            }
+        }
+    }
+
+    @Test("a wrong origin secret is refused")
+    func wrongHeader() async throws {
+        try await application(originSecret: secret).test(.router) { client in
+            try await client.execute(
+                uri: "/places", method: .get, headers: [OriginLock.header: "wrong"]
+            ) { response in
+                #expect(response.status == .forbidden)
+            }
+        }
+    }
+
+    @Test("the right origin secret is answered")
+    func rightHeader() async throws {
+        try await application(originSecret: secret).test(.router) { client in
+            try await client.execute(
+                uri: "/conditions?place=\(place("a"))", method: .get,
+                headers: [OriginLock.header: secret]
+            ) { response in
+                let decoded = try decode(response.body)
+
+                #expect(response.status == .ok)
+                #expect(decoded.entries.map(\.place.key) == ["a"])
+            }
+        }
+    }
+
+    @Test("health stays open, because Fly's own check calls the machine directly")
+    func healthStaysOpen() async throws {
+        try await application(originSecret: secret).test(.router) { client in
+            try await client.execute(uri: "/health", method: .get) { response in
+                #expect(response.status == .ok)
+            }
+        }
+    }
+
+    @Test("a refusal does not reveal the secret")
+    func refusalKeepsTheSecret() async throws {
+        try await application(originSecret: secret).test(.router) { client in
+            try await client.execute(
+                uri: "/places", method: .get, headers: [OriginLock.header: "wrong"]
+            ) { response in
+                #expect(!String(buffer: response.body).contains(secret))
+            }
+        }
+    }
+
+    @Test("without a configured secret nothing is locked")
+    func openWithoutSecret() async throws {
+        try await application(originSecret: nil).test(.router) { client in
+            try await client.execute(uri: "/places", method: .get) { response in
+                #expect(response.status == .ok)
+            }
+        }
+    }
+}
+
+@Suite("constantTimeEquals")
+struct ConstantTimeEqualsTests {
+    @Test("equal strings match")
+    func equal() {
+        #expect(constantTimeEquals("abc123", "abc123"))
+    }
+
+    @Test("different strings of the same length do not match")
+    func differentSameLength() {
+        #expect(!constantTimeEquals("abc123", "abc124"))
+    }
+
+    @Test("a prefix, an extension and an empty string do not match")
+    func differentLengths() {
+        #expect(!constantTimeEquals("abc", "abc123"))
+        #expect(!constantTimeEquals("abc1234", "abc123"))
+        #expect(!constantTimeEquals("", "abc123"))
+    }
+
+    @Test("two empty strings match, which is why an empty secret is a configuration error")
+    func empty() {
+        #expect(constantTimeEquals("", ""))
     }
 }

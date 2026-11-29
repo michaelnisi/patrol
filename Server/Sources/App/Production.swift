@@ -63,6 +63,7 @@ public func buildProductionApplication(
         cache: cache,
         sources: [portus.id, marineInstitute.id],
         configuration: .init(address: .hostname(configuration.host, port: configuration.port)),
+        originSecret: configuration.originSecret,
         services: services
     )
 }

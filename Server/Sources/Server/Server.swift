@@ -16,6 +16,12 @@ struct Server {
             application.logger.info("caching in Redis at \(url.hostAndPort)")
         }
 
+        if configuration.originSecret == nil {
+            application.logger.info("ORIGIN_SECRET is not set, the origin is open")
+        } else {
+            application.logger.info("origin locked to requests that carry the origin secret")
+        }
+
         try await application.runService()
     }
 }

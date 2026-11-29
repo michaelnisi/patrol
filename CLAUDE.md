@@ -172,6 +172,20 @@ The Server fetches conditions from sources and delivers complete `SurfEntry` val
 
 The Server runs on Fly.io as the app `patrol-server` in region `cdg`, next to the Upstash Redis `patrol`. `make server-deploy` deploys it (`Server/fly.toml`, `Server/Dockerfile`); the build context is the repository root, because the Server depends on `Core` by path, and `make server-image` builds the same image locally. The image follows the Hummingbird template (static Swift stdlib, jemalloc, non-root user) plus `libcurl4`, which `URLSession` on Linux needs. One machine runs all the time (`auto_stop_machines = 'off'`, `min_machines_running = 1`, and `--ha=false` so Fly does not create its default second one, which would double the refreshes), because the refresher only runs while a machine does; `/health` is its check. `REDIS_URL` is a Fly secret taken from `fly redis status patrol` and never lives in the repository. `/conditions` accepts at most 50 places per request, and `/places` and `/conditions` carry `Cache-Control: public, max-age=60`, because the endpoints are public and Upstash bills per command.
 
+### Cloudflare in front of the Server
+
+The API is served at `https://patrol.michaelnisi.com`, a proxied Cloudflare record in front of `patrol-server.fly.dev`. Cloudflare does the caching and the rate limiting; the Server only makes sure a request really came through Cloudflare, because `patrol-server.fly.dev` is public and would otherwise let anyone skip both. None of this lives in the repository, so the setup is recorded here:
+
+1. **Fly certificate.** `fly certs add patrol.michaelnisi.com -a patrol-server` prints the DNS records to create. With Cloudflare's proxy on, the HTTP challenge cannot pass, so create the `_acme-challenge.patrol` CNAME it prints as DNS only (grey cloud) and wait for `fly certs show patrol.michaelnisi.com -a patrol-server` to say `Issued`.
+2. **DNS.** A CNAME `patrol` pointing at `patrol-server.fly.dev`, **proxied** (orange cloud).
+3. **SSL/TLS mode: Full (strict)**, which works because of the Fly certificate above.
+4. **Cache Rule.** When the hostname is `patrol.michaelnisi.com` and the path is `/places` or `/conditions`: eligible for cache, Edge TTL and Browser TTL taken from the origin's `Cache-Control` (the Server sends `public, max-age=60`). Cloudflare does not cache JSON by default, so without this rule nothing is cached. The cache key includes the query string, so a client should request places in a canonical order to share cache hits.
+5. **Transform Rule (modify request header).** For the same hostname, set the static header `X-Origin-Secret` to the secret value.
+6. **Rate limiting rule.** Per client IP on `/places` and `/conditions`, answering `429`. The free plan allows one rule with a 10 second window; the apps fetch a few times an hour, so a generous limit never touches them.
+7. **The origin secret.** Generate it with `openssl rand -hex 32`; put the same value into the Transform Rule and into `fly secrets set ORIGIN_SECRET=<value> -a patrol-server` (this restarts the machine). Without `ORIGIN_SECRET` the Server is open, which is how it runs locally and during rollout. A secret that is set but empty is a configuration error. To rotate it, set the new value in the Transform Rule and in the Fly secret together; the few seconds in between answer `403`.
+
+With the secret set, the Server answers `403` to any request without the right `X-Origin-Secret` header, except `/health`, which stays open because Fly's own check calls the machine directly. Check it from outside: `curl -i https://patrol-server.fly.dev/places` is `403`, `/health` is `200`, and `https://patrol.michaelnisi.com/places` is `200` with `cf-cache-status: HIT` on the second request.
+
 ## Concurrency Model
 
 - **Core package**: No default isolation. `Hyde`, `SurfEntry`, and `Direction` are explicitly `Sendable`. Do not add `defaultIsolation(MainActor.self)` to Core targets — it causes the `Cache` actor to conflict with `@MainActor`-isolated `Codable` conformances.
