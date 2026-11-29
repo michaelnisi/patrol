@@ -98,6 +98,25 @@ public actor ObservationCache {
         return readings
     }
 
+    public func readings(at ids: [StationID]) async throws -> [StationReading] {
+        var listed: [SourceID: [Station]] = [:]
+        var readings: [StationReading] = []
+
+        for id in ids {
+            if listed[id.source] == nil {
+                listed[id.source] = try await stations(of: id.source)
+            }
+
+            guard let station = listed[id.source]?.first(where: { $0.id == id }) else {
+                continue
+            }
+
+            readings.append(try await reading(of: station))
+        }
+
+        return readings
+    }
+
     public func reading(at id: StationID) async throws -> StationReading? {
         guard let station = try await stations(of: id.source).first(where: { $0.id == id }) else {
             return nil

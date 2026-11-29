@@ -203,6 +203,49 @@ struct ObservationCacheTests {
         #expect(stored?.period == 9)
     }
 
+    @Test("a batch read returns the requested stations in request order and skips unlisted ones")
+    func batchRead() async throws {
+        let cache = try await prepared([Sample.station("a"), Sample.station("b")])
+
+        try await cache.store([
+            .wave(Sample.wave("a", height: 1)), .wave(Sample.wave("b", height: 2)),
+        ])
+
+        let readings = try await cache.readings(at: [
+            Sample.id("b"), Sample.id("ghost"), Sample.id("a"),
+        ])
+
+        #expect(readings.map(\.station.id.key) == ["b", "a"])
+        #expect(readings.first?.wave?.significantHeight == 2)
+    }
+
+    @Test("a batch read asks each source for its station list once")
+    func batchReadAcrossSources() async throws {
+        let cache = try await prepared([Sample.station("a")])
+
+        try await cache.replaceStations(
+            of: Sample.otherSource, with: [Sample.station("x", source: Sample.otherSource)])
+
+        let readings = try await cache.readings(at: [
+            Sample.id("a"), Sample.id("x", source: Sample.otherSource), Sample.id("a"),
+        ])
+
+        #expect(readings.map(\.station.id.key) == ["a", "x", "a"])
+    }
+
+    @Test("a batch read drops stale observations like a single read")
+    func batchReadDropsStale() async throws {
+        let cache = try await prepared()
+        let fourDaysAgo = Sample.start.addingTimeInterval(-4 * 24 * 3600)
+
+        try await cache.store([.wave(Sample.wave(at: fourDaysAgo, height: 2))])
+
+        let readings = try await cache.readings(at: [Sample.id("a")])
+
+        #expect(readings.first?.wave == nil)
+        #expect(readings.first?.station.id == Sample.id("a"))
+    }
+
     @Test("an observation for a station nobody lists is not served")
     func unlistedStation() async throws {
         let cache = try await prepared()
