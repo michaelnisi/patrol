@@ -312,12 +312,22 @@ struct PortusTests {
         #expect(winds(in: observations).isEmpty)
     }
 
-    @Test("a buoy reporting only half of its wind is a changed response and throws")
-    func halfAWindReportThrows() {
-        #expect(throws: SourceFault.missingColumn("dv_md")) {
-            try adapter.observations(
-                from: Fixture.readingWithOnlyWindSpeed, mimeType: json, station: station)
-        }
+    @Test("a buoy reporting only half of its wind still yields its waves, and no wind")
+    func halfAWindReportKeepsTheWaves() throws {
+        let observations = try adapter.observations(
+            from: Fixture.readingWithOnlyWindSpeed, mimeType: json, station: station)
+
+        #expect(waves(in: observations).count == 1)
+        #expect(winds(in: observations).isEmpty)
+    }
+
+    @Test("a wind value that is not a number never costs a buoy its waves")
+    func unreadableWindKeepsTheWaves() throws {
+        let observations = try adapter.observations(
+            from: Fixture.readingWithUnreadableWind, mimeType: json, station: station)
+
+        #expect(waves(in: observations).count == 1)
+        #expect(winds(in: observations).isEmpty)
     }
 
     @Test("a reading whose wind was not measured yields no wind observation")

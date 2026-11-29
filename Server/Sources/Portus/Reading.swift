@@ -48,7 +48,7 @@ extension Portus {
             observations.append(.wave(wave))
         }
 
-        if let wind = try reading.wind(station: station, date: date), wind.hasMeasurements {
+        if let wind = try? reading.wind(station: station, date: date), wind.hasMeasurements {
             observations.append(.wind(wind))
         }
 
