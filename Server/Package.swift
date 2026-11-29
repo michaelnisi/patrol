@@ -28,6 +28,10 @@ let package = Package(
             name: "ValkeyStore",
             targets: ["ValkeyStore"]
         ),
+        .library(
+            name: "Composition",
+            targets: ["Composition"]
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/hummingbird-project/hummingbird.git", from: "2.28.1"),
@@ -76,6 +80,23 @@ let package = Package(
         .testTarget(
             name: "ValkeyStoreTests",
             dependencies: ["ValkeyStore", "ObservationStore"]
+        ),
+        .target(
+            name: "Composition",
+            dependencies: [
+                "Observations",
+                "ObservationStore",
+                .product(name: "DomainTypes", package: "Core"),
+            ]
+        ),
+        .testTarget(
+            name: "CompositionTests",
+            dependencies: [
+                "Composition",
+                "Observations",
+                "ObservationStore",
+                .product(name: "DomainTypes", package: "Core"),
+            ]
         ),
         .target(
             name: "App",
