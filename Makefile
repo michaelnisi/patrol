@@ -20,6 +20,7 @@ server-deploy:
 
 server-places:
 	curl -fsS https://patrol.michaelnisi.com/places | python3 -I scripts/server-places.py > Core/Sources/PatrolServer/Places.generated.swift
+	swift format --in-place --configuration .swift-format Core/Sources/PatrolServer/Places.generated.swift
 
 install-hooks:
 	cp scripts/hooks/pre-commit .git/hooks/pre-commit
