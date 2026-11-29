@@ -58,6 +58,10 @@ let package = Package(
             targets: ["Hyde"]
         ),
         .library(
+            name: "PatrolServer",
+            targets: ["PatrolServer"]
+        ),
+        .library(
             name: "DomainTypes",
             targets: ["DomainTypes"]
         ),
@@ -89,6 +93,14 @@ let package = Package(
         .testTarget(
             name: "HydeTests",
             dependencies: ["Hyde", "DomainTypes", "ConditionsPlugin"]
+        ),
+        .target(
+            name: "PatrolServer",
+            dependencies: ["DomainTypes", "ConditionsPlugin"]
+        ),
+        .testTarget(
+            name: "PatrolServerTests",
+            dependencies: ["PatrolServer", "DomainTypes", "ConditionsPlugin"]
         ),
         .target(
             name: "MockData",

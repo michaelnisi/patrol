@@ -1,11 +1,11 @@
 import Conditions
-import Hyde
+import PatrolServer
 import WidgetKit
 
 extension ConditionsCoordinator {
     nonisolated static let shared = ConditionsCoordinator(
         configuration: .init(
-            plugins: [Hyde()],
+            plugins: PatrolServer.plugins(),
             deferredDownloads: .init(
                 sessionIdentifier: DeferredDownloadConfiguration.defaultSessionIdentifier(),
                 sharedContainerIdentifier: "group.ink.codes.Patrol"

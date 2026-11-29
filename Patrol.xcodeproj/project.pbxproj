@@ -13,8 +13,8 @@
 		4C10AFAB2BCC264E000F2D2B /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4C10AFAA2BCC264E000F2D2B /* WidgetKit.framework */; };
 		4C10AFAD2BCC264E000F2D2B /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4C10AFAC2BCC264E000F2D2B /* SwiftUI.framework */; };
 		4C10AFB72BCC264F000F2D2B /* PatrolWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4C10AFA92BCC264E000F2D2B /* PatrolWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		4C15661E2BEFBF17006E6D56 /* Hyde in Frameworks */ = {isa = PBXBuildFile; productRef = D1DEB1A0000000000000BB01 /* Hyde */; };
-		4C1566202BEFBF1B006E6D56 /* Hyde in Frameworks */ = {isa = PBXBuildFile; productRef = D1DEB1A0000000000000BB02 /* Hyde */; };
+		4C15661E2BEFBF17006E6D56 /* PatrolServer in Frameworks */ = {isa = PBXBuildFile; productRef = D1DEB1A0000000000000BB01 /* PatrolServer */; };
+		4C1566202BEFBF1B006E6D56 /* PatrolServer in Frameworks */ = {isa = PBXBuildFile; productRef = D1DEB1A0000000000000BB02 /* PatrolServer */; };
 		4C15662D2BEFE6C7006E6D56 /* DomainTypes in Frameworks */ = {isa = PBXBuildFile; productRef = 4C15662C2BEFE6C7006E6D56 /* DomainTypes */; };
 		4C15662F2BEFE6D0006E6D56 /* DomainTypes in Frameworks */ = {isa = PBXBuildFile; productRef = 4C15662E2BEFE6D0006E6D56 /* DomainTypes */; };
 		4C1566312BEFE9F4006E6D56 /* MockData in Frameworks */ = {isa = PBXBuildFile; productRef = 4C1566302BEFE9F4006E6D56 /* MockData */; };
@@ -33,10 +33,10 @@
 		C0AD1CE0000000000000CC02 /* Conditions in Frameworks */ = {isa = PBXBuildFile; productRef = C0AD1CE0000000000000AA02 /* Conditions */; };
 		C0AD1CE0000000000000CC03 /* Conditions in Frameworks */ = {isa = PBXBuildFile; productRef = C0AD1CE0000000000000AA03 /* Conditions */; };
 		C0AD1CE0000000000000CC04 /* Conditions in Frameworks */ = {isa = PBXBuildFile; productRef = C0AD1CE0000000000000AA04 /* Conditions */; };
-		D1DEB1A0000000000000CC04 /* Hyde in Frameworks */ = {isa = PBXBuildFile; productRef = D1DEB1A0000000000000BB04 /* Hyde */; };
+		D1DEB1A0000000000000CC04 /* PatrolServer in Frameworks */ = {isa = PBXBuildFile; productRef = D1DEB1A0000000000000BB04 /* PatrolServer */; };
 		D29EF06163141EFABC166AB2 /* Cache in Frameworks */ = {isa = PBXBuildFile; productRef = 91EAEB150EFBE13A8AD4C78A /* Cache */; };
 		DA4E6F7A8B9C0D1E2F3A4B5C /* MockData in Frameworks */ = {isa = PBXBuildFile; productRef = C93D5E6F7A8B9C0D1E2F3A4B /* MockData */; };
-		F629759C2C9F61E5566989EF /* Hyde in Frameworks */ = {isa = PBXBuildFile; productRef = D1DEB1A0000000000000BB03 /* Hyde */; };
+		F629759C2C9F61E5566989EF /* PatrolServer in Frameworks */ = {isa = PBXBuildFile; productRef = D1DEB1A0000000000000BB03 /* PatrolServer */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -157,7 +157,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C0AD1CE0000000000000CC01 /* Conditions in Frameworks */,
-				4C15661E2BEFBF17006E6D56 /* Hyde in Frameworks */,
+				4C15661E2BEFBF17006E6D56 /* PatrolServer in Frameworks */,
 				4C1566312BEFE9F4006E6D56 /* MockData in Frameworks */,
 				4C15662F2BEFE6D0006E6D56 /* DomainTypes in Frameworks */,
 				4CBD01DF2BFB3D52009DE551 /* Cache in Frameworks */,
@@ -172,7 +172,7 @@
 				C0AD1CE0000000000000CC02 /* Conditions in Frameworks */,
 				4C15662D2BEFE6C7006E6D56 /* DomainTypes in Frameworks */,
 				4C10AFAD2BCC264E000F2D2B /* SwiftUI.framework in Frameworks */,
-				4C1566202BEFBF1B006E6D56 /* Hyde in Frameworks */,
+				4C1566202BEFBF1B006E6D56 /* PatrolServer in Frameworks */,
 				4C10AFAB2BCC264E000F2D2B /* WidgetKit.framework in Frameworks */,
 				4CBD01E12BFB596D009DE551 /* Cache in Frameworks */,
 				B82C4D5E6F7A8B9C0D1E2F3A /* MockData in Frameworks */,
@@ -188,7 +188,7 @@
 				64A3B8EBEE730C83484C8EA8 /* Cache in Frameworks */,
 				A78094D38FED1ED3F12F0D3B /* MockData in Frameworks */,
 				C0AD1CE0000000000000CC04 /* Conditions in Frameworks */,
-				D1DEB1A0000000000000CC04 /* Hyde in Frameworks */,
+				D1DEB1A0000000000000CC04 /* PatrolServer in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -197,7 +197,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C0AD1CE0000000000000CC03 /* Conditions in Frameworks */,
-				F629759C2C9F61E5566989EF /* Hyde in Frameworks */,
+				F629759C2C9F61E5566989EF /* PatrolServer in Frameworks */,
 				3D87A834F829A7B230EE930B /* WidgetKit.framework in Frameworks */,
 				55BC1ABC39B5AF85965EB437 /* SwiftUI.framework in Frameworks */,
 				6D38697F17A1B5766CC71C19 /* DomainTypes in Frameworks */,
@@ -277,7 +277,7 @@
 				BD14614C92A5E84F2364E2EA /* Cache */,
 				FFA60F65963B9076CEBF0839 /* MockData */,
 				C0AD1CE0000000000000AA04 /* Conditions */,
-				D1DEB1A0000000000000BB04 /* Hyde */,
+				D1DEB1A0000000000000BB04 /* PatrolServer */,
 			);
 			productName = Patrol;
 			productReference = 4C10AF852BCC261B000F2D2B /* Patrol.app */;
@@ -308,7 +308,7 @@
 				4C1566302BEFE9F4006E6D56 /* MockData */,
 				4CBD01DE2BFB3D52009DE551 /* Cache */,
 				C0AD1CE0000000000000AA01 /* Conditions */,
-				D1DEB1A0000000000000BB01 /* Hyde */,
+				D1DEB1A0000000000000BB01 /* PatrolServer */,
 				5E1F0000000000000000AA01 /* SurfUI */,
 			);
 			productName = "Patrol Watch App";
@@ -337,7 +337,7 @@
 				4CBD01E02BFB596D009DE551 /* Cache */,
 				A71B3C4D5E6F7A8B9C0D1E2F /* MockData */,
 				C0AD1CE0000000000000AA02 /* Conditions */,
-				D1DEB1A0000000000000BB02 /* Hyde */,
+				D1DEB1A0000000000000BB02 /* PatrolServer */,
 				5E1F0000000000000000AA02 /* SurfUI */,
 			);
 			productName = PatrolWidgetExtension;
@@ -366,7 +366,7 @@
 				91EAEB150EFBE13A8AD4C78A /* Cache */,
 				C93D5E6F7A8B9C0D1E2F3A4B /* MockData */,
 				C0AD1CE0000000000000AA03 /* Conditions */,
-				D1DEB1A0000000000000BB03 /* Hyde */,
+				D1DEB1A0000000000000BB03 /* PatrolServer */,
 				5E1F0000000000000000AA03 /* SurfUI */,
 			);
 			productName = PatrolWidgetIOSExtension;
@@ -996,21 +996,21 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = MockData;
 		};
-		D1DEB1A0000000000000BB01 /* Hyde */ = {
+		D1DEB1A0000000000000BB01 /* PatrolServer */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = Hyde;
+			productName = PatrolServer;
 		};
-		D1DEB1A0000000000000BB02 /* Hyde */ = {
+		D1DEB1A0000000000000BB02 /* PatrolServer */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = Hyde;
+			productName = PatrolServer;
 		};
-		D1DEB1A0000000000000BB03 /* Hyde */ = {
+		D1DEB1A0000000000000BB03 /* PatrolServer */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = Hyde;
+			productName = PatrolServer;
 		};
-		D1DEB1A0000000000000BB04 /* Hyde */ = {
+		D1DEB1A0000000000000BB04 /* PatrolServer */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = Hyde;
+			productName = PatrolServer;
 		};
 		FFA60F65963B9076CEBF0839 /* MockData */ = {
 			isa = XCSwiftPackageProductDependency;
