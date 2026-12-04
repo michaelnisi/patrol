@@ -37,6 +37,24 @@ public actor ConditionsCoordinator {
             reloadWidgetTimelines: @escaping @Sendable () -> Void = {},
             now: @escaping @Sendable () -> Date = { .now }
         ) {
+            self.init(
+                plugins: { plugins },
+                cache: cache,
+                session: session,
+                deferredDownloads: deferredDownloads,
+                reloadWidgetTimelines: reloadWidgetTimelines,
+                now: now
+            )
+        }
+
+        public init(
+            plugins: @escaping @Sendable () -> [any ConditionsPlugin],
+            cache: Cache = Cache(),
+            session: URLSession = .conditionsDefault,
+            deferredDownloads: DeferredDownloadConfiguration? = nil,
+            reloadWidgetTimelines: @escaping @Sendable () -> Void = {},
+            now: @escaping @Sendable () -> Date = { .now }
+        ) {
             self.registry = PlaceRegistry(plugins: plugins, cache: cache)
             self.cache = cache
             self.session = session
@@ -57,7 +75,7 @@ public actor ConditionsCoordinator {
         self.downloader = configuration.deferredDownloads.map(
             DeferredDownloader.init(configuration:))
 
-        let plugins = configuration.registry.plugins
+        let registry = configuration.registry
         let cache = configuration.cache
         let reloadWidgetTimelines = configuration.reloadWidgetTimelines
 
@@ -66,7 +84,7 @@ public actor ConditionsCoordinator {
                 data: data,
                 mimeType: mimeType,
                 token: token,
-                plugins: plugins,
+                plugins: registry.plugins,
                 cache: cache,
                 reloadWidgetTimelines: reloadWidgetTimelines
             )
@@ -108,6 +126,10 @@ extension ConditionsCoordinator {
         if selectionChanged {
             configuration.reloadWidgetTimelines()
         }
+    }
+
+    public func placesDidChange() {
+        configuration.reloadWidgetTimelines()
     }
 
     public func includedPlaces() async -> [Place] {

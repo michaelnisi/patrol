@@ -250,18 +250,68 @@ final class PlaceRegistryTests: XCTestCase {
         XCTAssertNil(selected)
     }
 
-    func testSelectedPlaceThrowsWhenSelectedPlacesPluginIsGone() async {
+    func testSelectedPlaceFallsBackToTheFirstPlaceWhenTheSelectedOneWasRetired() async throws {
         let plugin = makePlugin()
         let (registry, cache) = makeRegistry(plugin: plugin)
-        let orphan = Place(pluginID: "test.removed", key: "x", name: "X")
+        let retired = Place(pluginID: "test.removed", key: "x", name: "X")
 
-        await cache.setSelectedPlace(orphan)
+        await cache.setSelectedPlace(retired)
+
+        let place = try await registry.selectedPlace()
+        let selected = await cache.selectedPlaceID()
+
+        XCTAssertEqual(place, makePlace())
+        XCTAssertEqual(selected, makePlace().id)
+    }
+
+    func testSelectedPlaceThrowsWhenThereAreNoPlaces() async {
+        let (registry, _) = makeRegistry(plugins: [])
 
         do {
             _ = try await registry.selectedPlace()
-            XCTFail("expected no plugin for place")
+            XCTFail("expected no place selected")
         } catch {
-            XCTAssertEqual(error as? ConditionsFault, .noPluginForPlace(orphan.id))
+            XCTAssertEqual(error as? ConditionsFault, .noPlaceSelected)
+        }
+    }
+
+    func testAvailablePlacesFollowThePluginsAsTheyChange() {
+        let second = makePlugin(
+            id: "test.second",
+            places: [Place(pluginID: "test.second", key: "elsewhere", name: "Elsewhere")]
+        )
+        let current = PluginBox(makePlugin())
+        let registry = PlaceRegistry(
+            plugins: { [current.value] }, cache: Cache(userDefaults: userDefaults))
+
+        current.value = second
+
+        XCTAssertEqual(registry.availablePlaces(), second.places)
+    }
+}
+
+private final class PluginBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var plugin: StubPlugin
+
+    init(_ plugin: StubPlugin) {
+        self.plugin = plugin
+    }
+
+    var value: StubPlugin {
+        get {
+            lock.lock()
+
+            defer {
+                lock.unlock()
+            }
+
+            return plugin
+        }
+        set {
+            lock.lock()
+            plugin = newValue
+            lock.unlock()
         }
     }
 }

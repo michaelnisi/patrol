@@ -12,6 +12,7 @@ nonisolated private let placesLogger = Logger(subsystem: "ink.codes.Patrol", cat
         var selectedPlace: @Sendable () async -> Place?
         var cached: @Sendable (Place) async -> SurfEntry?
         var fetch: @Sendable (Place, FreshnessPolicy) async throws -> SurfEntry
+        var refreshPlaces: @Sendable () async -> Bool
     }
 
     static let automaticPolicy = FreshnessPolicy.cached(maxAge: 5 * 60)
@@ -70,6 +71,14 @@ extension PlacesModel {
         }
     }
 
+    func refreshPlaces() async {
+        guard await dependencies.refreshPlaces() else {
+            return
+        }
+
+        await load()
+    }
+
     func preselectAppSelection() async {
         guard selection == nil else {
             return
@@ -97,6 +106,9 @@ extension PlacesModel {
                     policy: policy,
                     trigger: .userInterface
                 )
+            },
+            refreshPlaces: {
+                await PatrolShortcuts.refreshPlaces()
             }
         )
     )
@@ -118,7 +130,8 @@ extension PlacesModel {
                     }
 
                     return MockData.SurfEntry.makeSurfEntry(place: place)
-                }
+                },
+                refreshPlaces: { false }
             )
         )
     }
