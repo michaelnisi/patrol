@@ -75,6 +75,8 @@ swift test
 swift run Server        # serves on localhost:8080; set REDIS_URL, HOST, PORT (see Server Source Layer)
 ```
 
+`make server-test-linux` runs the Server tests in the `swift:6.2` container, the same image as CI's Linux job, so a compile error that only Linux's toolchain reports shows up before the push. It needs Docker (OrbStack works).
+
 Build and run the watch app and widget from Xcode — there is no command-line target for the app.
 
 ## Architecture
