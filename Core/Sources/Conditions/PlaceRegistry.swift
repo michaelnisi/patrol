@@ -25,8 +25,9 @@ struct PlaceRegistry: Sendable {
 
     func selectedPlace() async throws -> Place {
         let all = availablePlaces()
+        let storedID = await cache.selectedPlaceID()
 
-        if let id = await cache.selectedPlaceID(), let place = all.first(where: { $0.id == id }) {
+        if let storedID, let place = all.first(where: { $0.id == storedID }) {
             return place
         }
 
@@ -34,7 +35,9 @@ struct PlaceRegistry: Sendable {
             throw ConditionsFault.noPlaceSelected
         }
 
-        await cache.setSelectedPlace(first)
+        if storedID == nil {
+            await cache.setSelectedPlace(first)
+        }
 
         return first
     }

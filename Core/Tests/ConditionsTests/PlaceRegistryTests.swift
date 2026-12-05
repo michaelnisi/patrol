@@ -250,7 +250,7 @@ final class PlaceRegistryTests: XCTestCase {
         XCTAssertNil(selected)
     }
 
-    func testSelectedPlaceFallsBackToTheFirstPlaceWhenTheSelectedOneWasRetired() async throws {
+    func testSelectedPlaceFallsBackToTheFirstPlaceWithoutOverwritingTheStoredChoice() async throws {
         let plugin = makePlugin()
         let (registry, cache) = makeRegistry(plugin: plugin)
         let retired = Place(pluginID: "test.removed", key: "x", name: "X")
@@ -261,7 +261,25 @@ final class PlaceRegistryTests: XCTestCase {
         let selected = await cache.selectedPlaceID()
 
         XCTAssertEqual(place, makePlace())
-        XCTAssertEqual(selected, makePlace().id)
+        XCTAssertEqual(selected, retired.id)
+    }
+
+    func testSelectedPlaceReturnsTheStoredChoiceWhenItsPlaceComesBack() async throws {
+        let returning = Place(pluginID: "test.returning", key: "x", name: "X")
+        let current = PluginBox(makePlugin())
+        let registry = PlaceRegistry(
+            plugins: { [current.value] }, cache: Cache(userDefaults: userDefaults))
+
+        await registry.selectPlace(returning)
+
+        let whileRetired = try await registry.selectedPlace()
+
+        current.value = makePlugin(id: "test.returning", places: [returning])
+
+        let afterReturning = try await registry.selectedPlace()
+
+        XCTAssertEqual(whileRetired, makePlace())
+        XCTAssertEqual(afterReturning, returning)
     }
 
     func testSelectedPlaceThrowsWhenThereAreNoPlaces() async {
