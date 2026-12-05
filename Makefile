@@ -1,4 +1,4 @@
-.PHONY: build test server-build server-test server-image server-deploy server-places install-hooks
+.PHONY: build test server-build server-test server-test-linux server-image server-deploy server-places install-hooks
 
 build:
 	cd Core && swift build
@@ -11,6 +11,13 @@ server-build:
 
 server-test:
 	cd Server && swift test
+
+server-test-linux:
+	docker run --rm \
+		-v "$(CURDIR)":/work \
+		-v patrol-server-linux-build:/work/Server/.build \
+		-w /work/Server \
+		swift:6.2 swift test
 
 server-image:
 	docker build -f Server/Dockerfile -t patrol-server .
