@@ -93,8 +93,8 @@ struct DMITests {
     }
 
     private func wave(in observations: [Observation]) -> WaveObservation? {
-        observations.compactMap {
-            guard case .wave(let wave) = $0 else {
+        observations.compactMap { (observation) -> WaveObservation? in
+            guard case .wave(let wave) = observation else {
                 return nil
             }
 
@@ -103,8 +103,8 @@ struct DMITests {
     }
 
     private func wind(in observations: [Observation]) -> WindObservation? {
-        observations.compactMap {
-            guard case .wind(let wind) = $0 else {
+        observations.compactMap { (observation) -> WindObservation? in
+            guard case .wind(let wind) = observation else {
                 return nil
             }
 
