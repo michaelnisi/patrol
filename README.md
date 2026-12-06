@@ -67,6 +67,7 @@ make build         # build Core
 make test          # test Core
 make server-build  # build Server
 make server-test   # test Server
+make server-test-linux # test Server on Linux, like CI
 make server-image  # build the Server's container image
 make server-deploy # deploy the Server to Fly.io
 make server-places # regenerate the app's bundled buoy list from the Server
