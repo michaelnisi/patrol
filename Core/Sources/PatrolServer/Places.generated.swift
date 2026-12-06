@@ -18,6 +18,9 @@ extension PatrolServer {
             pluginID: "ink.codes.Patrol.source.portus", key: "2246", name: "Villano-Sisargas Buoy",
             icon: "mappin.and.ellipse"),
         Place(
+            pluginID: "ink.codes.Patrol.source.portus", key: "2248", name: "Cabo Silleiro Buoy",
+            icon: "mappin.and.ellipse"),
+        Place(
             pluginID: "ink.codes.Patrol.source.portus", key: "2342", name: "Golfo de Cádiz Buoy",
             icon: "mappin.and.ellipse"),
         Place(
@@ -58,6 +61,18 @@ extension PatrolServer {
             icon: "mappin.and.ellipse"),
         Place(
             pluginID: "ink.codes.Patrol.source.marine-institute", key: "M6", name: "M6",
+            icon: "mappin.and.ellipse"),
+        Place(
+            pluginID: "ink.codes.Patrol.source.dmi", key: "hanstholm", name: "Hanstholm",
+            icon: "mappin.and.ellipse"),
+        Place(
+            pluginID: "ink.codes.Patrol.source.dmi", key: "klitmoller", name: "Klitmøller",
+            icon: "mappin.and.ellipse"),
+        Place(
+            pluginID: "ink.codes.Patrol.source.dmi", key: "vorupor", name: "Vorupør",
+            icon: "mappin.and.ellipse"),
+        Place(
+            pluginID: "ink.codes.Patrol.source.dmi", key: "stenbjerg", name: "Stenbjerg",
             icon: "mappin.and.ellipse"),
     ]
 }
