@@ -16,7 +16,7 @@ extension Double {
     public func seconds(width: Measurement<UnitDuration>.FormatStyle.UnitWidth = .narrow)
         -> String
     {
-        Measurement<UnitDuration>(value: self, unit: .seconds)
+        Measurement<UnitDuration>(value: rounded(), unit: .seconds)
             .formatted(.measurement(width: width))
     }
 
