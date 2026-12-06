@@ -21,6 +21,10 @@ let package = Package(
             targets: ["Portus"]
         ),
         .library(
+            name: "DMI",
+            targets: ["DMI"]
+        ),
+        .library(
             name: "ObservationStore",
             targets: ["ObservationStore"]
         ),
@@ -65,6 +69,14 @@ let package = Package(
             dependencies: ["Portus", "Observations"]
         ),
         .target(
+            name: "DMI",
+            dependencies: ["Observations"]
+        ),
+        .testTarget(
+            name: "DMITests",
+            dependencies: ["DMI", "Observations"]
+        ),
+        .target(
             name: "ObservationStore",
             dependencies: ["Observations"]
         ),
@@ -104,6 +116,7 @@ let package = Package(
             name: "App",
             dependencies: [
                 "Composition",
+                "DMI",
                 "MarineInstitute",
                 "ObservationStore",
                 "Observations",
