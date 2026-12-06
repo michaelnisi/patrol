@@ -63,21 +63,17 @@ final class ConditionsCoordinatorTests: XCTestCase {
         return (coordinator, cache)
     }
 
-    func testThrowsWhenSelectedPlacesPluginIsGone() async {
+    func testFetchesTheFirstPlaceWhenTheSelectedPlaceWasRetired() async throws {
         let plugin = makePlugin()
         let (coordinator, cache) = makeCoordinator(plugin: plugin)
-        let orphan = Place(pluginID: "test.removed", key: "x", name: "X")
+        let retired = Place(pluginID: "test.removed", key: "x", name: "X")
 
-        await cache.setSelectedPlace(orphan)
+        await cache.setSelectedPlace(retired)
 
-        do {
-            _ = try await coordinator.conditions(policy: .reload, trigger: .userInterface)
-            XCTFail("expected no plugin for place")
-        } catch {
-            XCTAssertEqual(error as? ConditionsFault, .noPluginForPlace(orphan.id))
-        }
+        let entry = try await coordinator.conditions(policy: .reload, trigger: .userInterface)
 
-        XCTAssertEqual(plugin.fetches.count, 0)
+        XCTAssertEqual(entry.place, makePlace())
+        XCTAssertEqual(plugin.fetches.count, 1)
     }
 
     func testCachedReturnsEntryJustInsideTheMaximumAge() async {

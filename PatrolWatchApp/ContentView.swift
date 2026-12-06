@@ -37,6 +37,7 @@ struct ContentView: View {
         }
         .task {
             await surfProvider.load()
+            await PatrolShortcuts.refreshPlaces()
         }
         .onOpenURL { url in
             Task {
@@ -48,6 +49,7 @@ struct ContentView: View {
             case .active:
                 task = Task {
                     await surfProvider.load()
+                    await PatrolShortcuts.refreshPlaces()
                 }
                 scheduleBackgroundRefresh()
             case .background, .inactive:

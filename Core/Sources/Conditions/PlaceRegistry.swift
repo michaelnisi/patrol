@@ -3,8 +3,21 @@ import ConditionsPlugin
 import DomainTypes
 
 struct PlaceRegistry: Sendable {
-    let plugins: [any ConditionsPlugin]
+    let currentPlugins: @Sendable () -> [any ConditionsPlugin]
     let cache: Cache
+
+    init(plugins: @escaping @Sendable () -> [any ConditionsPlugin], cache: Cache) {
+        self.currentPlugins = plugins
+        self.cache = cache
+    }
+
+    init(plugins: [any ConditionsPlugin], cache: Cache) {
+        self.init(plugins: { plugins }, cache: cache)
+    }
+
+    var plugins: [any ConditionsPlugin] {
+        currentPlugins()
+    }
 
     func availablePlaces() -> [Place] {
         plugins.flatMap(\.places)
@@ -12,22 +25,21 @@ struct PlaceRegistry: Sendable {
 
     func selectedPlace() async throws -> Place {
         let all = availablePlaces()
+        let storedID = await cache.selectedPlaceID()
 
-        guard let id = await cache.selectedPlaceID() else {
-            guard let first = all.first else {
-                throw ConditionsFault.noPlaceSelected
-            }
+        if let storedID, let place = all.first(where: { $0.id == storedID }) {
+            return place
+        }
 
+        guard let first = all.first else {
+            throw ConditionsFault.noPlaceSelected
+        }
+
+        if storedID == nil {
             await cache.setSelectedPlace(first)
-
-            return first
         }
 
-        guard let place = all.first(where: { $0.id == id }) else {
-            throw ConditionsFault.noPluginForPlace(id)
-        }
-
-        return place
+        return first
     }
 
     @discardableResult

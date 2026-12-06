@@ -11,6 +11,8 @@ func backgroundRefresh() async {
         logger.error("background refresh failed: \(error)")
     }
 
+    await PatrolShortcuts.refreshPlaces()
+
     scheduleBackgroundRefresh()
 }
 

@@ -69,6 +69,8 @@ struct PlacesView: View {
         if horizontalSizeClass == .regular {
             await model.preselectAppSelection()
         }
+
+        await model.refreshPlaces()
     }
 }
 
