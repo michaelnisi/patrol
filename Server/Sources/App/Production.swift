@@ -2,7 +2,6 @@ import DMI
 import Foundation
 import Hummingbird
 import Logging
-import MarineInstitute
 import ObservationStore
 import Observations
 import Portus
@@ -15,8 +14,6 @@ import FoundationNetworking
 
 public enum RefreshInterval {
     public static let portus = Duration.seconds(15 * 60)
-
-    public static let marineInstitute = Duration.seconds(10 * 60)
 
     public static let dmi = Duration.seconds(30 * 60)
 }
@@ -41,13 +38,11 @@ public func buildProductionApplication(
     let logger = Logger(label: "Refresh")
     let cache = ObservationCache(store: store)
     let portus = Portus()
-    let marineInstitute = MarineInstitute()
     let dmi = DMI()
 
     let refresher = SourceRefresher(
         schedules: [
             RefreshSchedule(adapter: portus, interval: RefreshInterval.portus),
-            RefreshSchedule(adapter: marineInstitute, interval: RefreshInterval.marineInstitute),
             RefreshSchedule(adapter: dmi, interval: RefreshInterval.dmi),
         ],
         cache: cache,
@@ -66,7 +61,7 @@ public func buildProductionApplication(
 
     return buildApplication(
         cache: cache,
-        sources: [portus.id, marineInstitute.id, dmi.id],
+        sources: [portus.id, dmi.id],
         configuration: .init(address: .hostname(configuration.host, port: configuration.port)),
         originSecret: configuration.originSecret,
         services: services
