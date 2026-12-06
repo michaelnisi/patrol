@@ -33,7 +33,7 @@ The Server reads each buoy source on its own interval, keeps the latest observat
 ```mermaid
 flowchart LR
     S1["Puertos del Estado<br/>(Spanish buoys)"] --> R["Refresher<br/>per source, on an interval"]
-    S2["Marine Institute<br/>(Irish buoys)"] --> R
+    S2["DMI<br/>(Danish wave model)"] --> R
     R --> K["Observation cache<br/>Redis"]
     K --> M["Composition<br/>into surf conditions"]
     M --> API["API<br/>/places and /conditions"]
@@ -42,10 +42,10 @@ flowchart LR
 
 ## Data
 
-The buoy readings come from:
+The readings come from:
 
 - **Puertos del Estado**, the Spanish port authority's oceanographic network (Portus), for the buoys off Spain.
-- **The Marine Institute**, Ireland: the [Irish Weather Buoy Network](https://data.marine.ie/geonetwork/srv/eng/catalog.search#/metadata/ie.marine.data:dataset.2783), published under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **DMI**, the Danish Meteorological Institute: the wave model's forecasts for the Danish west coast (model output, not buoy readings), from [DMI's open data](https://www.dmi.dk/friedata/dokumentation/terms-of-use), published under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Patrol converts and rounds the values for display.
 
 ## Repository layout
 
