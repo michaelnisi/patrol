@@ -1,26 +1,22 @@
 {
   "fill" : {
     "linear-gradient" : [
-      "display-p3:0.58573,0.95333,0.94467,1.00000",
-      "extended-srgb:0.00000,0.53333,1.00000,1.00000"
+      "srgb:1.00000,0.74272,0.66517,1.00000",
+      "srgb:0.15731,0.28263,0.70303,1.00000"
     ]
   },
   "groups" : [
     {
       "layers" : [
         {
-          "blend-mode" : "normal",
-          "image-name" : "Image 4.svg",
-          "name" : "Image 4",
-          "position" : {
-            "scale" : 1,
-            "translation-in-points" : [
-              0.14799999999991087,
-              -344.3895
+          "blend-mode" : "overlay",
+          "fill" : {
+            "linear-gradient" : [
+              "srgb:0.74298,1.00000,0.75753,1.00000",
+              "srgb:0.49320,0.62808,0.85353,1.00000"
             ]
-          }
-        },
-        {
+          },
+          "glass" : true,
           "image-name" : "Image 5.svg",
           "name" : "Image 5",
           "position" : {
@@ -32,6 +28,14 @@
           }
         },
         {
+          "blend-mode" : "normal",
+          "fill" : {
+            "linear-gradient" : [
+              "srgb:0.90140,1.00000,0.89760,1.00000",
+              "srgb:0.33272,0.59376,0.82243,1.00000"
+            ]
+          },
+          "glass" : true,
           "image-name" : "Image 3.svg",
           "name" : "Image 3"
         }
