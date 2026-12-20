@@ -4,15 +4,20 @@ import Foundation
 public struct MockData {
     public struct SurfEntry {
         public static func makePlace() -> DomainTypes.Place {
-            .init(pluginID: "mock", key: "hanstholm", name: "Hanstholm", icon: "water.waves")
+            .init(
+                pluginID: "mock", key: "hanstholm", name: "Hanstholm", icon: "water.waves",
+                coordinate: .init(latitude: 57.12, longitude: 8.62))
         }
 
         public static func makePlaces() -> [DomainTypes.Place] {
             [
                 makePlace(),
                 .init(
-                    pluginID: "mock", key: "hvide-sande", name: "Hvide Sande", icon: "water.waves"),
-                .init(pluginID: "mock", key: "thorsminde", name: "Thorsminde", icon: "water.waves"),
+                    pluginID: "mock", key: "hvide-sande", name: "Hvide Sande", icon: "water.waves",
+                    coordinate: .init(latitude: 56.0, longitude: 8.12)),
+                .init(
+                    pluginID: "mock", key: "thorsminde", name: "Thorsminde", icon: "water.waves",
+                    coordinate: .init(latitude: 56.37, longitude: 8.12)),
             ]
         }
 
