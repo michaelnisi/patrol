@@ -121,7 +121,7 @@ extension PlacesModel {
                 )
             },
             refreshPlaces: {
-                await PatrolShortcuts.refreshPlaces()
+                await PlacesModel.refreshPlaceList()
             }
         )
     )

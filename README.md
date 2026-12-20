@@ -4,13 +4,13 @@ A glance at your wrist or your Lock Screen tells you whether it's time to go.
 
 Wave height, period, and wind, live from offshore buoys, for the buoys you pick.
 
-Built for watchOS 26 ⌚️ and iOS 📱 (the iPhone app itself targets iOS 27).
+Built for watchOS 26 ⌚️, iOS 📱 and macOS 💻 (the iPhone and Mac apps themselves target the 27 releases).
 
 ## What's in it
 
 - **Watch app**: live wind and wave pages for a buoy, with a buoy picker.
 - **Complications and widgets**: accessory widgets on the watch face, Lock Screen and Home Screen (small and medium) widgets on iPhone. Each widget shows the buoy you choose for it, or follows your default buoy.
-- **iPhone and iPad app**: a map of every available buoy; select one for its current conditions in a sheet (a panel on iPad); pull to refresh.
+- **iPhone, iPad and Mac app**: a map of every available buoy; select one for its current conditions in a sheet (a panel on iPad and Mac); pull to refresh.
 - **Siri and Shortcuts**: "Patrol surf", "How is the surf at ‹buoy› in Patrol", and "Switch Patrol to ‹buoy›".
 
 ## Architecture
@@ -23,7 +23,7 @@ flowchart TD
     B --> C["Cache<br/>shared App Group storage"]
     C --> D1["Watch app"]
     C --> D2["Watch complications"]
-    C --> D3["iPhone and iPad app"]
+    C --> D3["iPhone, iPad and Mac app"]
     C --> D4["iPhone widgets"]
     C --> D5["Siri and Shortcuts"]
 ```
@@ -50,7 +50,8 @@ The readings come from:
 ## Repository layout
 
 - `Core/`: Swift package with the shared logic and no UI: domain types, the plugin protocol, cache, the Server-backed plugin, the coordinator, and reusable surf views.
-- `Patrol/`: the iOS and iPadOS app, which hosts the Watch app and the iOS widget extension.
+- `Patrol/`: the iOS and iPadOS app, which hosts the Watch app and the iOS widget extension. Its map code is shared with the Mac app.
+- `PatrolMac/`: the macOS app, which compiles `Patrol/` too and adds what differs from iOS.
 - `PatrolWatchApp/`: the watchOS app.
 - `PatrolWidget/`: the WidgetKit extension, built for both watchOS and iOS.
 - `PatrolIntents/`: Siri and Shortcuts intents, built into both apps.

@@ -32,11 +32,13 @@ Group assignment statements and call statements separately within a block, and s
 
 ## Repository Structure
 
-The product is now called Patrol (GH-76). The project file is `Patrol.xcodeproj`, the four targets are `Patrol`, `Patrol Watch App`, `PatrolWidgetExtension`, and `PatrolWidgetIOSExtension`, and the synced folders and scheme filenames below have been renamed to match.
+The product is now called Patrol (GH-76). The project file is `Patrol.xcodeproj`, the five targets are `Patrol`, `Patrol Watch App`, `PatrolWidgetExtension`, `PatrolWidgetIOSExtension`, and `Patrol Mac`, and the synced folders and scheme filenames below have been renamed to match.
 
 ```
 Core/            # Swift Package — shared logic, no UI
-Patrol/          # iOS companion app target (hosts the Watch app and the iOS widget extension)
+Patrol/          # iOS companion app target (hosts the Watch app and the iOS widget extension); its map
+                 # code is also compiled into Patrol Mac
+PatrolMac/       # macOS app target: its entry point and the few definitions that differ from iOS
 PatrolWatchApp/  # watchOS target
 PatrolWidget/    # WidgetKit extension source, shared by two Xcode targets:
                  #   PatrolWidgetExtension    (watchOS, embedded in the Watch App)
@@ -47,11 +49,11 @@ PatrolIntents/   # Siri / Shortcuts App Intents source, shared by two Xcode targ
 Server/          # Swift Package — Hummingbird backend-for-frontend; depends on Core's DomainTypes by path,
                  # so Hummingbird never enters the app builds. Its source layer (Observations plus one
                  # target per source) does not depend on Hummingbird either
-PatrolPlaces/    # PlaceEntity (the place picker's AppEntity), shared by all four targets, because the
+PatrolPlaces/    # PlaceEntity (the place picker's AppEntity), shared by all five targets, because the
                  # widget configuration UI runs its query inside the widget extension
 ```
 
-Each target that runs coordinator code defines its own `ConditionsCoordinator.shared` (`Patrol/`, `PatrolWatchApp/`, `PatrolWidget/` each have a `Conditions+…` file), so code shared across targets names one thing and every process still has exactly one coordinator.
+Each target that runs coordinator code defines its own `ConditionsCoordinator.shared` (`Patrol/`, `PatrolWatchApp/`, `PatrolWidget/` each have a `Conditions+…` file; `Patrol Mac` compiles `Patrol/` and so uses its), so code shared across targets names one thing and every process still has exactly one coordinator.
 
 ## Building and Testing
 
@@ -77,7 +79,7 @@ swift run Server        # serves on localhost:8080; set REDIS_URL, HOST, PORT (s
 
 `make server-test-linux` runs the Server tests in the `swift:6.2` container, the same image as CI's Linux job, so a compile error that only Linux's toolchain reports shows up before the push. It needs Docker (OrbStack works).
 
-Build and run the watch app and widget from Xcode — there is no command-line target for the app.
+Build and run the apps and widgets from Xcode — there is no command-line target for the apps.
 
 ## Architecture
 
@@ -120,6 +122,10 @@ Every coordinator call that fetches or reads takes a `Place`. The overloads with
 `Patrol/` uses `fileSystemSynchronizedGroups`, like the Watch App and widget targets — files dropped in the folder are picked up automatically, no manual pbxproj membership needed. The target is a real `application` product type (not the watch-only-companion stub it started as), declaring `INFOPLIST_KEY_WKCompanionAppBundleIdentifier` to pair with the Watch app.
 
 The iOS app is a *driver* surface (see "Siri / Shortcuts" below): `PlacesMapView` is the root: a map with one pin per place that has a coordinate, and selecting a pin shows that place's conditions in a bottom sheet (a floating panel in regular width), fetched in the foreground through `ConditionsCoordinator`; `PlacesModel` takes a `Dependencies` struct, like the Watch's `SurfProvider`. Selecting a pin never changes the default place, so it never changes what Siri or an unconfigured widget reports. The Watch app's cache and the iPhone's are entirely separate, because App Groups only share storage between processes on the same device. `MockData` is preview-only, never a runtime fallback, so a screen can't show fabricated data as if it were live.
+
+### Mac App
+
+`Patrol Mac` is a native macOS target (not Mac Catalyst) with the same bundle id as the iOS app, so one App Store listing can cover both. It compiles `Patrol/` and `PatrolPlaces/` as they are, minus a membership exception set that leaves out the iOS entry point and the iOS-only definitions, and adds `PatrolMac/`. Where the platforms differ, each target defines the same name once, the way each defines `ConditionsCoordinator.shared`, so the shared views need no `#if`: `placeConditionsPresentation(model:)` (a sheet in compact width on iOS; always the floating panel on the Mac) and `PlacesModel.refreshPlaceList()` (iOS also updates Siri's place names through `PatrolShortcuts`; the Mac has no intents). The Mac app is sandboxed with `network.client` and the `group.ink.codes.Patrol` App Group, and does not include `PatrolIntents/` or a widget; the macOS widget is #78.
 
 ### Watch App
 
