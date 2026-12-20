@@ -65,7 +65,7 @@ struct ApplicationTests {
         }
     }
 
-    @Test("places lists the offered buoys by name and key")
+    @Test("places lists the offered buoys by name, key and coordinate")
     func listsPlaces() async throws {
         try await application().test(.router) { client in
             try await client.execute(uri: "/places", method: .get) { response in
@@ -73,7 +73,7 @@ struct ApplicationTests {
                 #expect(response.headers[.contentType] == "application/json")
                 #expect(
                     String(buffer: response.body)
-                        == #"[{"icon":"mappin.and.ellipse","key":"a","name":"Buoy a","pluginID":"test.source"},{"icon":"mappin.and.ellipse","key":"b","name":"Buoy b","pluginID":"test.source"},{"icon":"mappin.and.ellipse","key":"c","name":"Buoy c","pluginID":"test.source"}]"#
+                        == #"[{"coordinate":{"latitude":43.75,"longitude":-6.18},"icon":"mappin.and.ellipse","key":"a","name":"Buoy a","pluginID":"test.source"},{"coordinate":{"latitude":43.75,"longitude":-6.18},"icon":"mappin.and.ellipse","key":"b","name":"Buoy b","pluginID":"test.source"},{"coordinate":{"latitude":43.75,"longitude":-6.18},"icon":"mappin.and.ellipse","key":"c","name":"Buoy c","pluginID":"test.source"}]"#
                 )
             }
         }

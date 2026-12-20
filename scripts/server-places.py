@@ -13,6 +13,20 @@ print()
 print("extension PatrolServer {")
 print("    public static let bundledPlaces: [Place] = [")
 
+def coordinate_argument(place):
+    coordinate = place.get("coordinate")
+
+    if coordinate is None:
+        return ""
+
+    return (
+        ", coordinate: Coordinate("
+        f"latitude: {literal(coordinate['latitude'])}, "
+        f"longitude: {literal(coordinate['longitude'])}"
+        ")"
+    )
+
+
 for place in places:
     print(
         "        Place("
@@ -20,6 +34,7 @@ for place in places:
         f"key: {literal(place['key'])}, "
         f"name: {literal(place['name'])}, "
         f"icon: {literal(place['icon'])}"
+        f"{coordinate_argument(place)}"
         "),"
     )
 
