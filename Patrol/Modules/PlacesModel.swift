@@ -1,4 +1,5 @@
 import Conditions
+import CoreLocation
 import DomainTypes
 import MockData
 import Observation
@@ -9,7 +10,6 @@ nonisolated private let placesLogger = Logger(subsystem: "ink.codes.Patrol", cat
 @Observable final class PlacesModel {
     struct Dependencies: Sendable {
         var availablePlaces: @Sendable () -> [Place]
-        var selectedPlace: @Sendable () async -> Place?
         var cached: @Sendable (Place) async -> SurfEntry?
         var fetch: @Sendable (Place, FreshnessPolicy) async throws -> SurfEntry
         var refreshPlaces: @Sendable () async -> Bool
@@ -37,6 +37,10 @@ nonisolated private let placesLogger = Logger(subsystem: "ink.codes.Patrol", cat
 
     var selectedPlace: Place? {
         places.first { $0.id == selection }
+    }
+
+    var mappablePlaces: [MappablePlace] {
+        places.compactMap(MappablePlace.init(place:))
     }
 
     func phase(for place: Place) -> Phase {
@@ -79,12 +83,24 @@ extension PlacesModel {
         await load()
     }
 
-    func preselectAppSelection() async {
-        guard selection == nil else {
-            return
+}
+
+struct MappablePlace: Identifiable {
+    let place: Place
+    let coordinate: CLLocationCoordinate2D
+
+    var id: PlaceID {
+        place.id
+    }
+
+    init?(place: Place) {
+        guard let coordinate = place.coordinate else {
+            return nil
         }
 
-        selection = await dependencies.selectedPlace()?.id
+        self.place = place
+        self.coordinate = CLLocationCoordinate2D(
+            latitude: coordinate.latitude, longitude: coordinate.longitude)
     }
 }
 
@@ -93,9 +109,6 @@ extension PlacesModel {
         dependencies: .init(
             availablePlaces: {
                 ConditionsCoordinator.shared.availablePlaces()
-            },
-            selectedPlace: {
-                try? await ConditionsCoordinator.shared.selectedPlace()
             },
             cached: { place in
                 await ConditionsCoordinator.shared.cached(for: place)
@@ -114,12 +127,19 @@ extension PlacesModel {
     )
 
     static var mock: PlacesModel {
-        let places = MockData.SurfEntry.makePlaces()
+        makeMock(places: MockData.SurfEntry.makePlaces())
+    }
 
-        return PlacesModel(
+    static var mockWithUnlocatedPlace: PlacesModel {
+        let unlocated = Place(pluginID: "mock", key: "unlocated", name: "Unlocated")
+
+        return makeMock(places: MockData.SurfEntry.makePlaces() + [unlocated])
+    }
+
+    private static func makeMock(places: [Place]) -> PlacesModel {
+        PlacesModel(
             dependencies: .init(
                 availablePlaces: { places },
-                selectedPlace: { places.first },
                 cached: { place in
                     place == places.last
                         ? nil : MockData.SurfEntry.makeSurfEntry(place: place)
