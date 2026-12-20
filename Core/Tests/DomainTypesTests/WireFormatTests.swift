@@ -33,6 +33,33 @@ final class WireFormatTests: XCTestCase {
         XCTAssertEqual(decoded, response)
     }
 
+    func testAPlaceKeepsItsCoordinateThroughARoundTrip() throws {
+        let located = Place(
+            pluginID: "test.source", key: "2242", name: "Cabo de Peñas",
+            coordinate: Coordinate(latitude: 43.75, longitude: -6.18))
+
+        let data = try WireFormat.makeEncoder().encode(located)
+        let decoded = try WireFormat.makeDecoder().decode(Place.self, from: data)
+
+        XCTAssertEqual(decoded, located)
+        XCTAssertEqual(decoded.coordinate, Coordinate(latitude: 43.75, longitude: -6.18))
+    }
+
+    func testAPlaceStoredBeforePlacesHadCoordinatesStillDecodes() throws {
+        let json =
+            #"{"icon":"mappin.and.ellipse","key":"2242","name":"Cabo","pluginID":"test.source"}"#
+
+        let decoded = try WireFormat.makeDecoder().decode(Place.self, from: Data(json.utf8))
+
+        XCTAssertNil(decoded.coordinate)
+    }
+
+    func testAPlaceWithoutACoordinateEncodesWithoutOne() throws {
+        let data = try WireFormat.makeEncoder().encode(place)
+
+        XCTAssertFalse(String(decoding: data, as: UTF8.self).contains("coordinate"))
+    }
+
     func testDatesTravelAsISO8601() throws {
         let data = try WireFormat.makeEncoder().encode(entry)
         let json = String(decoding: data, as: UTF8.self)

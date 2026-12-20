@@ -65,6 +65,13 @@ struct CompositionTests {
         #expect(entry.light == nil)
     }
 
+    @Test("a place carries the coordinate of its station")
+    func placeCoordinate() {
+        let place = Place(station: station)
+
+        #expect(place.coordinate == Coordinate(latitude: 43.75, longitude: -6.18))
+    }
+
     @Test("a bearing from true north becomes the point the wave comes from")
     func directionRounding() throws {
         let entry = try #require(SurfEntry(reading: reading(wave: wave(), wind: wind())))

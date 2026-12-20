@@ -7,7 +7,8 @@ extension Place {
         self.init(
             pluginID: PluginID(rawValue: station.id.source.rawValue),
             key: station.id.key,
-            name: station.name
+            name: station.name,
+            coordinate: Coordinate(latitude: station.latitude, longitude: station.longitude)
         )
     }
 }

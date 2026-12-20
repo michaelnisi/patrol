@@ -50,7 +50,13 @@ final class BundledPlacesTests: XCTestCase {
         XCTAssertEqual(PatrolServer.plugins().first?.id, first)
     }
 
-    func testTheServerPluginHasNoRegionBecauseThePlacesCarryNoCoordinates() {
+    func testEveryPlaceHasACoordinateToShowOnAMap() {
+        for place in places {
+            XCTAssertNotNil(place.coordinate, "\(place.id)")
+        }
+    }
+
+    func testTheServerPluginHasNoRegion() {
         XCTAssertTrue(PatrolServer.plugins().allSatisfy { $0.region == nil })
     }
 }
