@@ -81,6 +81,8 @@ swift run Server        # serves on localhost:8080; set REDIS_URL, HOST, PORT (s
 
 Build and run the apps and widgets from Xcode — there is no command-line target for the apps.
 
+CI does not check formatting. The pre-commit hook does, on the staged Swift files, and `make install-hooks` installs it once after cloning.
+
 ## Architecture
 
 ### Core Package (dependency order)
