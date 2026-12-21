@@ -10,7 +10,7 @@ Built for watchOS 26 ⌚️, iOS 📱 and macOS 💻 (the iPhone and Mac apps th
 
 - **Watch app**: live wind and wave pages for a buoy, with a buoy picker.
 - **Complications and widgets**: accessory widgets on the watch face, Lock Screen and Home Screen (small and medium) widgets on iPhone. Each widget shows the buoy you choose for it, or follows your default buoy.
-- **iPhone, iPad and Mac app**: a map of every available buoy; select one for its current conditions in a sheet (a panel on iPad and Mac); pull to refresh.
+- **iPhone, iPad and Mac app**: a map of every available buoy; select one for its current conditions in a sheet on iPhone, or a side panel on iPad and Mac; pull to refresh.
 - **Siri and Shortcuts**: "Patrol surf", "How is the surf at ‹buoy› in Patrol", and "Switch Patrol to ‹buoy›".
 
 ## Architecture
