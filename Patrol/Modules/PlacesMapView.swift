@@ -120,6 +120,16 @@ struct PlacesMapView: View {
         .environment(\.horizontalSizeClass, .regular)
 }
 
+#Preview("Landscape") {
+    let model = PlacesModel.mock
+
+    model.selection = MockData.SurfEntry.makePlace().id
+
+    return PlacesMapView(model: model)
+        .environment(\.horizontalSizeClass, .compact)
+        .environment(\.verticalSizeClass, .compact)
+}
+
 #Preview("Unlocated place") {
     PlacesMapView(model: .mockWithUnlocatedPlace)
 }

@@ -8,40 +8,75 @@ extension View {
 }
 
 private struct PlaceConditionsPresentation: ViewModifier {
+    private static let initialDetent = PresentationDetent.height(220)
+
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    @State private var detent = Self.initialDetent
+    @State private var sheetWidth = CGFloat.zero
+    @State private var mapInset = CGFloat.zero
 
     let model: PlacesModel
 
     func body(content: Content) -> some View {
         content
-            .sheet(isPresented: isShowingSheet) {
+            .safeAreaPadding(.leading, mapInset)
+            .onChange(of: coveredLeadingWidth) {
+                withAnimation {
+                    mapInset = coveredLeadingWidth
+                }
+            }
+            .sheet(isPresented: isShowingSheet, onDismiss: collapseSheet) {
                 if let place = model.selectedPlace {
                     PlaceConditions(model: model, place: place)
-                        .presentationDetents([.height(220), .medium, .large])
+                        .presentationDetents(
+                            [Self.initialDetent, .medium, .large], selection: $detent
+                        )
                         .presentationBackgroundInteraction(.enabled)
                         .presentationDragIndicator(.visible)
+                        .presentationCompactAdaptation(.sheet)
+                        .presentationPlacement(.leading)
+                        .onGeometryChange(for: CGFloat.self) { proxy in
+                            proxy.size.width
+                        } action: { width in
+                            sheetWidth = width
+                        }
+                }
+            }
+            .onChange(of: verticalSizeClass) {
+                if verticalSizeClass == .compact {
+                    collapseSheet()
                 }
             }
             .overlay(alignment: .topLeading) {
-                if isRegularWidth, let place = model.selectedPlace {
+                if !usesSheet, let place = model.selectedPlace {
                     PlaceConditionsPanel(model: model, place: place)
                 }
             }
     }
 
-    private var isRegularWidth: Bool {
-        horizontalSizeClass == .regular
+    private var usesSheet: Bool {
+        horizontalSizeClass == .compact || verticalSizeClass == .compact
+    }
+
+    private var coveredLeadingWidth: CGFloat {
+        verticalSizeClass == .compact && model.selectedPlace != nil ? sheetWidth : 0
     }
 
     private var isShowingSheet: Binding<Bool> {
         Binding(
-            get: { !isRegularWidth && model.selectedPlace != nil },
+            get: { usesSheet && model.selectedPlace != nil },
             set: { isPresented in
-                if !isPresented {
+                if !isPresented && usesSheet {
                     model.selection = nil
                 }
             }
         )
+    }
+
+    private func collapseSheet() {
+        detent = Self.initialDetent
     }
 }
 
