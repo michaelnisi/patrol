@@ -15,18 +15,13 @@ private struct PlaceConditionsPresentation: ViewModifier {
 
     @State private var detent = Self.initialDetent
     @State private var sheetWidth = CGFloat.zero
-    @State private var mapInset = CGFloat.zero
 
     let model: PlacesModel
 
     func body(content: Content) -> some View {
         content
-            .safeAreaPadding(.leading, mapInset)
-            .onChange(of: coveredLeadingWidth) {
-                withAnimation {
-                    mapInset = coveredLeadingWidth
-                }
-            }
+            .padding(.trailing, -coveredLeadingWidth)
+            .animation(.default, value: model.selection == nil)
             .sheet(isPresented: isShowingSheet, onDismiss: collapseSheet) {
                 if let place = model.selectedPlace {
                     PlaceConditions(model: model, place: place)
