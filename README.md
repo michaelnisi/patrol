@@ -59,6 +59,19 @@ The readings come from:
 - `Server/`: Swift package with the Hummingbird backend: the source adapters that parse each buoy source, the Redis observation cache and its refresher, the composition into surf conditions, and the API.
 - `scripts/`: git hooks and the generator for the app's bundled buoy list.
 
+### Source folders by target
+
+| Folder | iOS `Patrol` | `Patrol Mac` | `Patrol Watch App` | `PatrolWidgetExtension` (watchOS) | `PatrolWidgetIOSExtension` (iOS) |
+|---|:-:|:-:|:-:|:-:|:-:|
+| `Patrol/` | ● | ◐ | | | |
+| `PatrolMac/` | | ● | | | |
+| `PatrolPlaces/` | ● | ● | ● | ● | ● |
+| `PatrolIntents/` | ● | | ● | | |
+| `PatrolWatchApp/` | | | ● | | |
+| `PatrolWidget/` | | | | ● | ● |
+
+● whole folder, ◐ all but `PatrolApp.swift`, `Modules/PlaceConditionsPresentation.swift` and `Modules/PlacesModel+PlaceList.swift`, for which `PatrolMac/` has its own definitions. `Info.plist` and entitlements files are left out of this picture.
+
 ## Development
 
 Build and test the packages from the repository root:
