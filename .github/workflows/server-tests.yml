@@ -16,16 +16,6 @@ on:
       - ".github/workflows/server-tests.yml"
 
 jobs:
-  macos:
-    runs-on: macos-26
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Run tests
-        working-directory: Server
-        run: swift test
-
   linux:
     runs-on: ubuntu-latest
     container: swift:6.2

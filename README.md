@@ -79,6 +79,6 @@ The app and widgets build from Xcode.
 
 To run the Server locally, `cd Server && swift run Server`. It listens on `127.0.0.1:8080` and keeps its cache in memory; set `REDIS_URL` to use Redis, and `HOST` and `PORT` to change where it listens. Deployment, Cloudflare and the origin secret are described in `CLAUDE.md`.
 
-CI runs the Core and Server tests on macOS and Linux.
+CI runs the Core tests on macOS and Linux, and the Server tests on Linux.
 
-Code is formatted with Apple's [swift-format](https://github.com/apple/swift-format), bundled with Xcode. The pre-commit hook catches unformatted commits locally; CI checks formatting on every push and pull request regardless.
+Code is formatted with Apple's [swift-format](https://github.com/apple/swift-format), bundled with Xcode. The pre-commit hook is the only format check, so run `make install-hooks` once after cloning; CI does not lint.
