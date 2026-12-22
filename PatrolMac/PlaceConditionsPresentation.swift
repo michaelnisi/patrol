@@ -1,3 +1,4 @@
+import DomainTypes
 import SwiftUI
 
 extension View {
@@ -11,8 +12,16 @@ extension View {
     }
 }
 
+private enum MapCardContent: Hashable {
+    case place(Place)
+    case dataSources
+}
+
 private struct PlaceSidebarPresentation: ViewModifier {
+    private static let slide = Animation.smooth(duration: 0.25)
+
     @State private var query = ""
+    @State private var displayedCard: MapCardContent?
 
     let model: PlacesModel
 
@@ -24,18 +33,69 @@ private struct PlaceSidebarPresentation: ViewModifier {
                 .navigationSplitViewColumnWidth(min: 260, ideal: 300)
         } detail: {
             content
-                .safeAreaPadding(.leading, coveredLeadingWidth)
+                .safeAreaPadding(.leading, MapCardLayout.coveredWidth)
                 .overlay(alignment: .topLeading) {
-                    if let place = model.selectedPlace {
-                        PlaceConditionsPanel(model: model, place: place)
+                    if let displayedCard {
+                        card(displayedCard)
+                            .id(displayedCard)
+                            .transition(.move(edge: .bottom))
                     }
                 }
         }
         .searchable(text: $query, placement: .sidebar, prompt: "Search Places")
-        .dataSourcesSheet(isPresented: $isShowingDataSources)
+        .onAppear {
+            displayedCard = requestedCard
+        }
+        .onChange(of: isShowingDataSources) {
+            if isShowingDataSources {
+                model.selection = nil
+            }
+        }
+        .onChange(of: model.selection) {
+            if model.selection != nil {
+                isShowingDataSources = false
+            }
+        }
+        .onChange(of: requestedCard) {
+            showRequestedCard()
+        }
     }
 
-    private var coveredLeadingWidth: CGFloat {
-        model.selectedPlace == nil ? 0 : PlaceConditionsPanel.coveredWidth
+    private var requestedCard: MapCardContent? {
+        if isShowingDataSources {
+            return .dataSources
+        }
+
+        return model.selectedPlace.map(MapCardContent.place)
+    }
+
+    @ViewBuilder
+    private func card(_ content: MapCardContent) -> some View {
+        switch content {
+        case .place(let place):
+            PlaceConditionsPanel(model: model, place: place)
+        case .dataSources:
+            DataSourcesCard {
+                isShowingDataSources = false
+            }
+        }
+    }
+
+    private func showRequestedCard() {
+        guard displayedCard != nil, requestedCard != nil else {
+            withAnimation(Self.slide) {
+                displayedCard = requestedCard
+            }
+
+            return
+        }
+
+        withAnimation(Self.slide) {
+            displayedCard = nil
+        } completion: {
+            withAnimation(Self.slide) {
+                displayedCard = requestedCard
+            }
+        }
     }
 }
