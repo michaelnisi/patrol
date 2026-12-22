@@ -27,6 +27,7 @@ struct PlaceConditionsPanel: View {
                 }
             )
             .scrollContentBackground(.hidden)
+            .listStyle(.sidebar)
             .frame(maxHeight: .infinity)
         }
         .task(id: place.id) {
