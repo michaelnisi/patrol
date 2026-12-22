@@ -12,6 +12,10 @@ extension View {
     }
 }
 
+extension PresentationDetent {
+    static let translucentFullHeight = Self.fraction(0.999)
+}
+
 private struct PlaceConditionsPresentation: ViewModifier {
     private static let searchDetent = PresentationDetent.height(120)
 
@@ -35,10 +39,10 @@ private struct PlaceConditionsPresentation: ViewModifier {
                     isShowingDataSources: $isShowingDataSources
                 )
                 .presentationDetents(
-                    [Self.searchDetent, .medium, .large],
+                    [Self.searchDetent, .medium, .translucentFullHeight],
                     selection: $detent
                 )
-                .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+                .presentationBackgroundInteraction(.enabled)
                 .presentationDragIndicator(.visible)
                 .presentationCompactAdaptation(.sheet)
                 .presentationPlacement(.leading)
@@ -61,7 +65,7 @@ private struct PlaceConditionsPresentation: ViewModifier {
             }
             .onChange(of: isSearching) {
                 if isSearching {
-                    detent = .large
+                    detent = .translucentFullHeight
                 } else if model.selection == nil {
                     detent = .medium
                 }

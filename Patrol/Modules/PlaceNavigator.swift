@@ -92,8 +92,10 @@ struct PlaceCard: View {
                     }
                 }
         }
-        .presentationDetents([Self.restingDetent, .medium, .large], selection: $detent)
-        .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+        .presentationDetents(
+            [Self.restingDetent, .medium, .translucentFullHeight], selection: $detent
+        )
+        .presentationBackgroundInteraction(.enabled)
         .presentationDragIndicator(.visible)
         .presentationCompactAdaptation(.sheet)
         .presentationPlacement(.leading)
