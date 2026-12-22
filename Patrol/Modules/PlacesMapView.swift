@@ -38,6 +38,7 @@ struct PlacesMapView: View {
             MapToolbar(scope: mapScope, isShowingDataSources: $isShowingDataSources)
         }
         .mapScope(mapScope)
+        .ignoresSafeArea(.keyboard)
         .task {
             await model.load()
 

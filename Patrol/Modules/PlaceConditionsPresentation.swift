@@ -62,6 +62,8 @@ private struct PlaceConditionsPresentation: ViewModifier {
             .onChange(of: isSearching) {
                 if isSearching {
                     detent = .large
+                } else if model.selection == nil {
+                    detent = .medium
                 }
             }
     }
