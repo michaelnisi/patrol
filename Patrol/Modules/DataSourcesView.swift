@@ -5,10 +5,7 @@ struct DataSourcesView: View {
 
     var body: some View {
         NavigationStack {
-            Text("Credits for the sources of Patrol's conditions will appear here.")
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .padding()
+            DataSourcesContent()
                 .navigationTitle("Data Sources")
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
@@ -18,6 +15,15 @@ struct DataSourcesView: View {
                     }
                 }
         }
+    }
+}
+
+struct DataSourcesContent: View {
+    var body: some View {
+        Text("Credits for the sources of Patrol's conditions will appear here.")
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .padding()
     }
 }
 
