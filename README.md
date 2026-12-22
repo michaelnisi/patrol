@@ -70,7 +70,7 @@ The readings come from:
 | `PatrolWatchApp/` | | | ● | | |
 | `PatrolWidget/` | | | | ● | ● |
 
-● whole folder, ◐ all but `PatrolApp.swift`, `Modules/PlaceConditionsPresentation.swift` and `Modules/PlacesModel+PlaceList.swift`, for which `PatrolMac/` has its own definitions. `Info.plist` and entitlements files are left out of this picture.
+● whole folder, ◐ all but `PatrolApp.swift`, `Modules/PlaceConditionsPresentation.swift`, `Modules/PlaceNavigator.swift` and `Modules/PlacesModel+PlaceList.swift`, which are iOS-only or for which `PatrolMac/` has its own definitions. `Info.plist` and entitlements files are left out of this picture.
 
 ## Development
 

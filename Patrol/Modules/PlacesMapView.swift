@@ -9,6 +9,8 @@ struct PlacesMapView: View {
 
     @Environment(\.scenePhase) private var scenePhase
 
+    @Namespace private var mapScope
+
     @State private var model: PlacesModel
     @State private var position = MapCameraPosition.automatic
 
@@ -19,7 +21,7 @@ struct PlacesMapView: View {
     var body: some View {
         @Bindable var model = model
 
-        Map(position: $position, selection: $model.selection) {
+        Map(position: $position, selection: $model.selection, scope: mapScope) {
             ForEach(model.mappablePlaces) { mappable in
                 Marker(
                     mappable.place.name,
@@ -29,7 +31,12 @@ struct PlacesMapView: View {
                 .tag(mappable.id)
             }
         }
+        .mapControlVisibility(.hidden)
         .placeConditionsPresentation(model: model)
+        .overlay(alignment: .topTrailing) {
+            MapToolbar(scope: mapScope)
+        }
+        .mapScope(mapScope)
         .task {
             await model.load()
 
