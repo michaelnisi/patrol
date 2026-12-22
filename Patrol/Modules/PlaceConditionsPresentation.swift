@@ -11,7 +11,6 @@ private struct PlaceConditionsPresentation: ViewModifier {
     private static let searchDetent = PresentationDetent.height(120)
     private static let placeDetent = PresentationDetent.height(220)
 
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     @State private var detent = Self.searchDetent
@@ -23,7 +22,7 @@ private struct PlaceConditionsPresentation: ViewModifier {
     func body(content: Content) -> some View {
         content
             .padding(.trailing, -coveredLeadingWidth)
-            .sheet(isPresented: isShowingSheet) {
+            .sheet(isPresented: .constant(true)) {
                 PlaceNavigator(model: model, isSearching: $isSearching)
                     .presentationDetents(
                         [Self.searchDetent, Self.placeDetent, .medium, .large],
@@ -55,15 +54,6 @@ private struct PlaceConditionsPresentation: ViewModifier {
                     detent = .large
                 }
             }
-            .overlay(alignment: .topLeading) {
-                if !usesSheet {
-                    PlaceNavigatorPanel(model: model, isSearching: $isSearching)
-                }
-            }
-    }
-
-    private var usesSheet: Bool {
-        horizontalSizeClass == .compact || verticalSizeClass == .compact
     }
 
     private var coveredLeadingWidth: CGFloat {
@@ -72,31 +62,5 @@ private struct PlaceConditionsPresentation: ViewModifier {
 
     private var restingDetent: PresentationDetent {
         model.selection == nil ? Self.searchDetent : Self.placeDetent
-    }
-
-    private var isShowingSheet: Binding<Bool> {
-        Binding(
-            get: { usesSheet },
-            set: { _ in }
-        )
-    }
-}
-
-private struct PlaceNavigatorPanel: View {
-    private static let width: CGFloat = 380
-    private static let maxHeight: CGFloat = 560
-
-    let model: PlacesModel
-
-    @Binding var isSearching: Bool
-
-    var body: some View {
-        PlaceNavigator(model: model, isSearching: $isSearching)
-            .frame(width: Self.width)
-            .frame(maxHeight: Self.maxHeight)
-            .background(.regularMaterial)
-            .clipShape(.rect(cornerRadius: 20))
-            .shadow(radius: 12)
-            .padding()
     }
 }
