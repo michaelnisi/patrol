@@ -35,6 +35,7 @@ struct PlaceNavigator: View {
                 placement: .navigationBarDrawer(displayMode: .always),
                 prompt: "Search Places"
             )
+            .searchPresentationToolbarBehavior(.avoidHidingContent)
         }
         .sheet(isPresented: isShowingPlace) {
             if let place = model.selectedPlace {
