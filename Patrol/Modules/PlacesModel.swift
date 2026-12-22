@@ -46,6 +46,19 @@ nonisolated private let placesLogger = Logger(subsystem: "ink.codes.Patrol", cat
     func phase(for place: Place) -> Phase {
         phases[place.id] ?? .idle
     }
+
+    func places(matching query: String) -> [Place] {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let sorted = places.sorted {
+            $0.name.localizedStandardCompare($1.name) == .orderedAscending
+        }
+
+        guard !trimmed.isEmpty else {
+            return sorted
+        }
+
+        return sorted.filter { $0.name.localizedStandardContains(trimmed) }
+    }
 }
 
 extension PlacesModel {

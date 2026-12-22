@@ -158,6 +158,7 @@
 			membershipExceptions = (
 				Info.plist,
 				Modules/PlaceConditionsPresentation.swift,
+				Modules/PlaceNavigator.swift,
 				"Modules/PlacesModel+PlaceList.swift",
 				Patrol.entitlements,
 				PatrolApp.swift,

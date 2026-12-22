@@ -2,121 +2,77 @@ import DomainTypes
 import SwiftUI
 
 extension View {
-    func placeConditionsPresentation(model: PlacesModel) -> some View {
-        modifier(PlaceConditionsPresentation(model: model))
+    func placeConditionsPresentation(
+        model: PlacesModel,
+        isShowingDataSources: Binding<Bool>
+    ) -> some View {
+        modifier(
+            PlaceConditionsPresentation(model: model, isShowingDataSources: isShowingDataSources)
+        )
     }
 }
 
-private struct PlaceConditionsPresentation: ViewModifier {
-    private static let initialDetent = PresentationDetent.height(220)
+extension PresentationDetent {
+    static let translucentFullHeight = Self.fraction(0.999)
+}
 
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+private struct PlaceConditionsPresentation: ViewModifier {
+    private static let searchDetent = PresentationDetent.height(120)
+
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
-    @State private var detent = Self.initialDetent
+    @State private var detent = Self.searchDetent
     @State private var sheetWidth = CGFloat.zero
+    @State private var isSearching = false
 
     let model: PlacesModel
+
+    @Binding var isShowingDataSources: Bool
 
     func body(content: Content) -> some View {
         content
             .padding(.trailing, -coveredLeadingWidth)
-            .animation(.default, value: model.selection == nil)
-            .sheet(isPresented: isShowingSheet, onDismiss: collapseSheet) {
-                if let place = model.selectedPlace {
-                    PlaceConditions(model: model, place: place)
-                        .presentationDetents(
-                            [Self.initialDetent, .medium, .large], selection: $detent
-                        )
-                        .presentationBackgroundInteraction(.enabled)
-                        .presentationDragIndicator(.visible)
-                        .presentationCompactAdaptation(.sheet)
-                        .presentationPlacement(.leading)
-                        .onGeometryChange(for: CGFloat.self) { proxy in
-                            proxy.size.width
-                        } action: { width in
-                            sheetWidth = width
-                        }
+            .sheet(isPresented: .constant(true)) {
+                PlaceNavigator(
+                    model: model,
+                    isSearching: $isSearching,
+                    isShowingDataSources: $isShowingDataSources
+                )
+                .presentationDetents(
+                    [Self.searchDetent, .medium, .translucentFullHeight],
+                    selection: $detent
+                )
+                .presentationBackgroundInteraction(.enabled)
+                .presentationDragIndicator(.visible)
+                .presentationCompactAdaptation(.sheet)
+                .presentationPlacement(.leading)
+                .interactiveDismissDisabled()
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.size.width
+                } action: { width in
+                    sheetWidth = width
                 }
             }
             .onChange(of: verticalSizeClass) {
                 if verticalSizeClass == .compact {
-                    collapseSheet()
+                    detent = Self.searchDetent
                 }
             }
-            .overlay(alignment: .topLeading) {
-                if !usesSheet, let place = model.selectedPlace {
-                    PlaceConditionsPanel(model: model, place: place)
+            .onChange(of: model.selection) {
+                if model.selection != nil {
+                    detent = Self.searchDetent
                 }
             }
-    }
-
-    private var usesSheet: Bool {
-        horizontalSizeClass == .compact || verticalSizeClass == .compact
+            .onChange(of: isSearching) {
+                if isSearching {
+                    detent = .translucentFullHeight
+                } else if model.selection == nil {
+                    detent = .medium
+                }
+            }
     }
 
     private var coveredLeadingWidth: CGFloat {
-        verticalSizeClass == .compact && model.selectedPlace != nil ? sheetWidth : 0
-    }
-
-    private var isShowingSheet: Binding<Bool> {
-        Binding(
-            get: { usesSheet && model.selectedPlace != nil },
-            set: { isPresented in
-                if !isPresented && usesSheet {
-                    model.selection = nil
-                }
-            }
-        )
-    }
-
-    private func collapseSheet() {
-        detent = Self.initialDetent
-    }
-}
-
-struct PlaceConditions: View {
-    let model: PlacesModel
-    let place: Place
-
-    var body: some View {
-        NavigationStack {
-            PlaceDetailView(
-                place: place,
-                entry: model.entries[place.id],
-                phase: model.phase(for: place),
-                onRefresh: {
-                    await model.refresh(place, policy: PlacesModel.pullToRefreshPolicy)
-                }
-            )
-            .toolbarTitleDisplayMode(.inline)
-        }
-        .task(id: place.id) {
-            await model.refresh(place)
-        }
-    }
-}
-
-struct PlaceConditionsPanel: View {
-    private static let width: CGFloat = 380
-    private static let maxHeight: CGFloat = 560
-
-    let model: PlacesModel
-    let place: Place
-
-    var body: some View {
-        PlaceConditions(model: model, place: place)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark") {
-                        model.selection = nil
-                    }
-                }
-            }
-            .frame(width: Self.width)
-            .frame(maxHeight: Self.maxHeight)
-            .clipShape(.rect(cornerRadius: 20))
-            .shadow(radius: 12)
-            .padding()
+        verticalSizeClass == .compact ? sheetWidth : 0
     }
 }
