@@ -6,11 +6,12 @@ struct PlaceNavigator: View {
     let model: PlacesModel
 
     @Binding var isSearching: Bool
+    @Binding var isShowingDataSources: Bool
 
     @State private var query = ""
 
     var body: some View {
-        NavigationStack(path: path) {
+        NavigationStack {
             List(model.places(matching: query)) { place in
                 Button {
                     select(place)
@@ -34,18 +35,31 @@ struct PlaceNavigator: View {
                 placement: .navigationBarDrawer(displayMode: .always),
                 prompt: "Search Places"
             )
-            .navigationDestination(for: PlaceID.self) { id in
-                if let place = model.places.first(where: { $0.id == id }) {
-                    PlaceConditions(model: model, place: place)
-                }
+        }
+        .sheet(isPresented: isShowingPlace) {
+            if let place = model.selectedPlace {
+                PlaceCard(model: model, place: place)
+                    .dataSourcesSheet(isPresented: $isShowingDataSources)
             }
         }
+        .dataSourcesSheet(isPresented: isShowingDataSourcesOverSearch)
     }
 
-    private var path: Binding<[PlaceID]> {
+    private var isShowingPlace: Binding<Bool> {
         Binding(
-            get: { model.selection.map { [$0] } ?? [] },
-            set: { model.selection = $0.last }
+            get: { model.selectedPlace != nil },
+            set: { isPresented in
+                if !isPresented {
+                    model.selection = nil
+                }
+            }
+        )
+    }
+
+    private var isShowingDataSourcesOverSearch: Binding<Bool> {
+        Binding(
+            get: { isShowingDataSources && model.selectedPlace == nil },
+            set: { isShowingDataSources = $0 }
         )
     }
 
@@ -53,6 +67,41 @@ struct PlaceNavigator: View {
         query = ""
         isSearching = false
         model.selection = place.id
+    }
+}
+
+struct PlaceCard: View {
+    private static let restingDetent = PresentationDetent.height(220)
+
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    @State private var detent = Self.restingDetent
+
+    let model: PlacesModel
+    let place: Place
+
+    var body: some View {
+        NavigationStack {
+            PlaceConditions(model: model, place: place)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(role: .close) {
+                            model.selection = nil
+                        }
+                    }
+                }
+        }
+        .presentationDetents([Self.restingDetent, .medium, .large], selection: $detent)
+        .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+        .presentationDragIndicator(.visible)
+        .presentationCompactAdaptation(.sheet)
+        .presentationPlacement(.leading)
+        .interactiveDismissDisabled()
+        .onChange(of: verticalSizeClass) {
+            if verticalSizeClass == .compact {
+                detent = Self.restingDetent
+            }
+        }
     }
 }
 
@@ -78,24 +127,25 @@ struct PlaceConditions: View {
 
 #Preview("At Rest") {
     @Previewable @State var isSearching = false
+    @Previewable @State var isShowingDataSources = false
 
     let model = PlacesModel.mock
 
-    PlaceNavigator(model: model, isSearching: $isSearching)
-        .task {
-            await model.load()
-        }
+    PlaceNavigator(
+        model: model,
+        isSearching: $isSearching,
+        isShowingDataSources: $isShowingDataSources
+    )
+    .task {
+        await model.load()
+    }
 }
 
 #Preview("Place") {
-    @Previewable @State var isSearching = false
-
     let model = PlacesModel.mock
 
-    PlaceNavigator(model: model, isSearching: $isSearching)
+    PlaceCard(model: model, place: MockData.SurfEntry.makePlace())
         .task {
             await model.load()
-
-            model.selection = MockData.SurfEntry.makePlace().id
         }
 }
