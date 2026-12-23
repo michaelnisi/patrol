@@ -60,6 +60,13 @@ private struct PlaceConditionsPresentation: ViewModifier {
             }
             .onChange(of: model.selection) {
                 if model.selection != nil {
+                    isShowingDataSources = false
+                    detent = Self.searchDetent
+                }
+            }
+            .onChange(of: isShowingDataSources) {
+                if isShowingDataSources {
+                    model.selection = nil
                     detent = Self.searchDetent
                 }
             }
