@@ -9,6 +9,7 @@ struct PlaceNavigator: View {
     @Binding var isShowingDataSources: Bool
 
     @State private var query = ""
+    @State private var presentedCard: NavigatorCard?
 
     var body: some View {
         NavigationStack {
@@ -37,18 +38,41 @@ struct PlaceNavigator: View {
             )
             .searchPresentationToolbarBehavior(.avoidHidingContent)
         }
-        .sheet(isPresented: isShowingPlace) {
-            if let place = model.selectedPlace {
+        .sheet(isPresented: isPresentingPlace, onDismiss: presentRequestedCard) {
+            if case .place(let place) = presentedCard {
                 PlaceCard(model: model, place: place)
-                    .dataSourcesSheet(isPresented: $isShowingDataSources)
+                    .cardPresentation()
             }
         }
-        .dataSourcesSheet(isPresented: isShowingDataSourcesOverSearch)
+        .sheet(isPresented: isPresentingDataSources, onDismiss: presentRequestedCard) {
+            DataSourcesView()
+                .cardPresentation()
+        }
+        .onAppear {
+            presentedCard = requestedCard
+        }
+        .onChange(of: requestedCard) {
+            showRequestedCard()
+        }
     }
 
-    private var isShowingPlace: Binding<Bool> {
+    private var requestedCard: NavigatorCard? {
+        if isShowingDataSources {
+            return .dataSources
+        }
+
+        return model.selectedPlace.map(NavigatorCard.place)
+    }
+
+    private var isPresentingPlace: Binding<Bool> {
         Binding(
-            get: { model.selectedPlace != nil },
+            get: {
+                if case .place = presentedCard {
+                    return true
+                }
+
+                return false
+            },
             set: { isPresented in
                 if !isPresented {
                     model.selection = nil
@@ -57,11 +81,28 @@ struct PlaceNavigator: View {
         )
     }
 
-    private var isShowingDataSourcesOverSearch: Binding<Bool> {
+    private var isPresentingDataSources: Binding<Bool> {
         Binding(
-            get: { isShowingDataSources && model.selectedPlace == nil },
-            set: { isShowingDataSources = $0 }
+            get: { presentedCard == .dataSources },
+            set: { isPresented in
+                if !isPresented {
+                    isShowingDataSources = false
+                }
+            }
         )
+    }
+
+    private func showRequestedCard() {
+        switch (presentedCard, requestedCard) {
+        case (nil, _), (.place, .place):
+            presentedCard = requestedCard
+        default:
+            presentedCard = nil
+        }
+    }
+
+    private func presentRequestedCard() {
+        presentedCard = requestedCard
     }
 
     private func select(_ place: Place) {
@@ -71,13 +112,43 @@ struct PlaceNavigator: View {
     }
 }
 
-struct PlaceCard: View {
+private enum NavigatorCard: Equatable {
+    case place(Place)
+    case dataSources
+}
+
+extension View {
+    fileprivate func cardPresentation() -> some View {
+        modifier(CardPresentation())
+    }
+}
+
+private struct CardPresentation: ViewModifier {
     private static let restingDetent = PresentationDetent.height(220)
 
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     @State private var detent = Self.restingDetent
 
+    func body(content: Content) -> some View {
+        content
+            .presentationDetents(
+                [Self.restingDetent, .medium, .translucentFullHeight], selection: $detent
+            )
+            .presentationBackgroundInteraction(.enabled)
+            .presentationDragIndicator(.visible)
+            .presentationCompactAdaptation(.sheet)
+            .presentationPlacement(.leading)
+            .interactiveDismissDisabled()
+            .onChange(of: verticalSizeClass) {
+                if verticalSizeClass == .compact {
+                    detent = Self.restingDetent
+                }
+            }
+    }
+}
+
+struct PlaceCard: View {
     let model: PlacesModel
     let place: Place
 
@@ -91,19 +162,6 @@ struct PlaceCard: View {
                         }
                     }
                 }
-        }
-        .presentationDetents(
-            [Self.restingDetent, .medium, .translucentFullHeight], selection: $detent
-        )
-        .presentationBackgroundInteraction(.enabled)
-        .presentationDragIndicator(.visible)
-        .presentationCompactAdaptation(.sheet)
-        .presentationPlacement(.leading)
-        .interactiveDismissDisabled()
-        .onChange(of: verticalSizeClass) {
-            if verticalSizeClass == .compact {
-                detent = Self.restingDetent
-            }
         }
     }
 }

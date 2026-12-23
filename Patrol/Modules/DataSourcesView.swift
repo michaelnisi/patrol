@@ -27,15 +27,6 @@ struct DataSourcesContent: View {
     }
 }
 
-extension View {
-    func dataSourcesSheet(isPresented: Binding<Bool>) -> some View {
-        sheet(isPresented: isPresented) {
-            DataSourcesView()
-                .presentationDetents([.medium, .large])
-        }
-    }
-}
-
 #Preview {
     DataSourcesView()
 }
