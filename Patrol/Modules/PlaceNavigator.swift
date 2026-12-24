@@ -96,8 +96,12 @@ struct PlaceNavigator: View {
         switch (presentedCard, requestedCard) {
         case (nil, _), (.place, .place):
             presentedCard = requestedCard
-        default:
+        case (_, nil):
             presentedCard = nil
+        default:
+            withTransaction(\.disablesAnimations, true) {
+                presentedCard = nil
+            }
         }
     }
 

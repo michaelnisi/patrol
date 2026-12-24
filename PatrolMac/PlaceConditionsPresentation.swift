@@ -59,6 +59,11 @@ private struct PlaceSidebarPresentation: ViewModifier {
         .onChange(of: requestedCard) {
             showRequestedCard()
         }
+        .onChange(of: displayedCard) {
+            if displayedCard == nil, requestedCard != nil {
+                slideToRequestedCard()
+            }
+        }
     }
 
     private var requestedCard: MapCardContent? {
@@ -83,19 +88,19 @@ private struct PlaceSidebarPresentation: ViewModifier {
 
     private func showRequestedCard() {
         guard displayedCard != nil, requestedCard != nil else {
-            withAnimation(Self.slide) {
-                displayedCard = requestedCard
-            }
+            slideToRequestedCard()
 
             return
         }
 
-        withAnimation(Self.slide) {
+        withTransaction(\.disablesAnimations, true) {
             displayedCard = nil
-        } completion: {
-            withAnimation(Self.slide) {
-                displayedCard = requestedCard
-            }
+        }
+    }
+
+    private func slideToRequestedCard() {
+        withAnimation(Self.slide) {
+            displayedCard = requestedCard
         }
     }
 }
