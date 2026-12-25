@@ -6,6 +6,7 @@ struct OpenPlaceIntent: OpenIntent {
 
     var target: PlaceEntity
 
+    @MainActor
     func perform() async throws -> some IntentResult {
         PlacesModel.live.selection = target.place.id
 

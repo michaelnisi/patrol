@@ -12,7 +12,7 @@ nonisolated struct PlaceConditionsEntityQuery: EntityQuery {
             let conditions = PlaceConditions(
                 place: place, entry: await coordinator.cached(for: place))
 
-            entities.append(await PlaceConditionsEntity(conditions: conditions))
+            entities.append(PlaceConditionsEntity(conditions: conditions))
         }
 
         return entities

@@ -7,6 +7,7 @@ struct SearchPlacesIntent: ShowInAppSearchResultsIntent {
 
     var criteria: StringSearchCriteria
 
+    @MainActor
     func perform() async throws -> some IntentResult {
         PlaceSearch.shared.query = criteria.term
 

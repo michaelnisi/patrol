@@ -6,6 +6,7 @@ struct OpenPlaceConditionsIntent: OpenIntent {
 
     var target: PlaceConditionsEntity
 
+    @MainActor
     func perform() async throws -> some IntentResult {
         PlacesModel.live.selection = target.place.place.id
 
