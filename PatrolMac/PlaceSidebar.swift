@@ -1,3 +1,4 @@
+import AppIntents
 import DomainTypes
 import MockData
 import SwiftUI
@@ -16,6 +17,9 @@ struct PlaceSidebar: View {
                     Label(place.name, systemImage: place.icon)
                 }
             }
+        }
+        .appEntityIdentifier(forSelectionType: PlaceID.self) { id in
+            EntityIdentifier(placeID: id)
         }
         .overlay {
             if !query.isEmpty, model.places(matching: query).isEmpty {
