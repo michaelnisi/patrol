@@ -57,7 +57,7 @@ nonisolated private let placesLogger = Logger(subsystem: "ink.codes.Patrol", cat
             return sorted
         }
 
-        return sorted.filter { $0.name.localizedStandardContains(trimmed) }
+        return sorted.filter { $0.matches(trimmed) }
     }
 }
 

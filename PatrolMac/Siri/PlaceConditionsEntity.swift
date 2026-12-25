@@ -3,8 +3,11 @@ import Conditions
 import DomainTypes
 import Foundation
 
-struct PlaceConditionsEntity: TransientAppEntity {
+struct PlaceConditionsEntity: AppEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Surf Conditions"
+    static let defaultQuery = PlaceConditionsEntityQuery()
+
+    let id: String
 
     @Property(title: "Surf Spot", description: "The surf spot these conditions are for.")
     var place: PlaceEntity
@@ -67,17 +70,12 @@ struct PlaceConditionsEntity: TransientAppEntity {
         DisplayRepresentation(title: "\(place.place.name)")
     }
 
-    init() {}
-}
-
-nonisolated extension PlaceConditionsEntity {
     init(conditions: PlaceConditions) {
         let entry = conditions.entry
         let wave = entry?.wave
         let wind = entry?.wind
 
-        self.init()
-
+        id = conditions.place.id.description
         place = PlaceEntity(place: conditions.place)
         isAvailable = entry != nil
         date = entry?.date
