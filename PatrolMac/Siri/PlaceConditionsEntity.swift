@@ -3,7 +3,7 @@ import Conditions
 import DomainTypes
 import Foundation
 
-nonisolated struct PlaceConditionsEntity: TransientAppEntity {
+struct PlaceConditionsEntity: TransientAppEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Surf Conditions"
 
     @Property(title: "Surf Spot", description: "The surf spot these conditions are for.")
