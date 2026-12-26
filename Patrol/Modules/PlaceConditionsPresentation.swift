@@ -2,13 +2,8 @@ import DomainTypes
 import SwiftUI
 
 extension View {
-    func placeConditionsPresentation(
-        model: PlacesModel,
-        isShowingDataSources: Binding<Bool>
-    ) -> some View {
-        modifier(
-            PlaceConditionsPresentation(model: model, isShowingDataSources: isShowingDataSources)
-        )
+    func placeConditionsPresentation(model: PlacesModel) -> some View {
+        modifier(PlaceConditionsPresentation(model: model))
     }
 }
 
@@ -27,53 +22,40 @@ private struct PlaceConditionsPresentation: ViewModifier {
 
     let model: PlacesModel
 
-    @Binding var isShowingDataSources: Bool
-
     func body(content: Content) -> some View {
         content
             .padding(.trailing, -coveredLeadingWidth)
             .sheet(isPresented: .constant(true)) {
-                PlaceNavigator(
-                    model: model,
-                    isSearching: $isSearching,
-                    isShowingDataSources: $isShowingDataSources
-                )
-                .presentationDetents(
-                    [Self.searchDetent, .medium, .translucentFullHeight],
-                    selection: $detent
-                )
-                .presentationBackgroundInteraction(.enabled)
-                .presentationDragIndicator(.visible)
-                .presentationCompactAdaptation(.sheet)
-                .presentationPlacement(.leading)
-                .interactiveDismissDisabled()
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    proxy.size.width
-                } action: { width in
-                    sheetWidth = width
-                }
+                PlaceNavigator(model: model, isSearching: $isSearching)
+                    .presentationDetents(
+                        [Self.searchDetent, .medium, .translucentFullHeight],
+                        selection: $detent
+                    )
+                    .presentationBackgroundInteraction(.enabled)
+                    .presentationDragIndicator(.visible)
+                    .presentationCompactAdaptation(.sheet)
+                    .presentationPlacement(.leading)
+                    .interactiveDismissDisabled()
+                    .onGeometryChange(for: CGFloat.self) { proxy in
+                        proxy.size.width
+                    } action: { width in
+                        sheetWidth = width
+                    }
             }
             .onChange(of: verticalSizeClass) {
                 if verticalSizeClass == .compact {
                     detent = Self.searchDetent
                 }
             }
-            .onChange(of: model.selection) {
-                if model.selection != nil {
-                    isShowingDataSources = false
-                    detent = Self.searchDetent
-                }
-            }
-            .onChange(of: isShowingDataSources) {
-                if isShowingDataSources {
-                    model.selection = nil
+            .onChange(of: model.card) {
+                if model.card != nil {
                     detent = Self.searchDetent
                 }
             }
             .onChange(of: isSearching) {
                 if isSearching {
                     detent = .translucentFullHeight
-                } else if model.selection == nil {
+                } else if model.card == nil {
                     detent = .medium
                 }
             }

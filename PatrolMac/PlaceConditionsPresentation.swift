@@ -2,19 +2,9 @@ import DomainTypes
 import SwiftUI
 
 extension View {
-    func placeConditionsPresentation(
-        model: PlacesModel,
-        isShowingDataSources: Binding<Bool>
-    ) -> some View {
-        modifier(
-            PlaceSidebarPresentation(model: model, isShowingDataSources: isShowingDataSources)
-        )
+    func placeConditionsPresentation(model: PlacesModel) -> some View {
+        modifier(PlaceSidebarPresentation(model: model))
     }
-}
-
-private enum MapCardContent: Hashable {
-    case place(Place)
-    case dataSources
 }
 
 private struct PlaceSidebarPresentation: ViewModifier {
@@ -22,11 +12,8 @@ private struct PlaceSidebarPresentation: ViewModifier {
 
     @State private var search = PlaceSearch.shared
     @State private var columnVisibility = NavigationSplitViewVisibility.automatic
-    @State private var displayedCard: MapCardContent?
 
     let model: PlacesModel
-
-    @Binding var isShowingDataSources: Bool
 
     func body(content: Content) -> some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
@@ -36,12 +23,18 @@ private struct PlaceSidebarPresentation: ViewModifier {
             content
                 .safeAreaPadding(.leading, MapCardLayout.coveredWidth)
                 .overlay(alignment: .topLeading) {
-                    if let displayedCard {
-                        card(displayedCard)
-                            .id(displayedCard)
-                            .transition(.move(edge: .bottom))
+                    if let card = model.card {
+                        self.card(card)
+                            .id(card)
+                            .transition(
+                                .asymmetric(
+                                    insertion: .move(edge: .bottom),
+                                    removal: AnyTransition(ImmediateRemoval())
+                                )
+                            )
                     }
                 }
+                .animation(Self.slide, value: model.card)
         }
         .searchable(text: $search.query, placement: .sidebar, prompt: "Search Places")
         .onChange(of: search.query, initial: true) {
@@ -49,64 +42,27 @@ private struct PlaceSidebarPresentation: ViewModifier {
                 columnVisibility = .all
             }
         }
-        .onAppear {
-            displayedCard = requestedCard
-        }
-        .onChange(of: isShowingDataSources) {
-            if isShowingDataSources {
-                model.selection = nil
-            }
-        }
-        .onChange(of: model.selection) {
-            if model.selection != nil {
-                isShowingDataSources = false
-            }
-        }
-        .onChange(of: requestedCard) {
-            showRequestedCard()
-        }
-        .onChange(of: displayedCard) {
-            if displayedCard == nil, requestedCard != nil {
-                slideToRequestedCard()
-            }
-        }
-    }
-
-    private var requestedCard: MapCardContent? {
-        if isShowingDataSources {
-            return .dataSources
-        }
-
-        return model.selectedPlace.map(MapCardContent.place)
     }
 
     @ViewBuilder
-    private func card(_ content: MapCardContent) -> some View {
-        switch content {
-        case .place(let place):
-            PlaceConditionsPanel(model: model, place: place)
+    private func card(_ card: PlacesModel.Card) -> some View {
+        switch card {
+        case .place:
+            if let place = model.selectedPlace {
+                PlaceConditionsPanel(model: model, place: place)
+            }
         case .dataSources:
             DataSourcesCard {
-                isShowingDataSources = false
+                model.card = nil
             }
         }
     }
+}
 
-    private func showRequestedCard() {
-        guard displayedCard != nil, requestedCard != nil else {
-            slideToRequestedCard()
-
-            return
-        }
-
-        withTransaction(\.disablesAnimations, true) {
-            displayedCard = nil
-        }
-    }
-
-    private func slideToRequestedCard() {
-        withAnimation(Self.slide) {
-            displayedCard = requestedCard
-        }
+private struct ImmediateRemoval: Transition {
+    func body(content: Content, phase: TransitionPhase) -> some View {
+        content
+            .opacity(phase.isIdentity ? 1 : 0)
+            .animation(nil, value: phase)
     }
 }

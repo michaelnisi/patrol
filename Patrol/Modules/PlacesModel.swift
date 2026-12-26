@@ -24,15 +24,37 @@ nonisolated private let placesLogger = Logger(subsystem: "ink.codes.Patrol", cat
         case failed
     }
 
+    enum Card: Hashable {
+        case place(PlaceID)
+        case dataSources
+    }
+
     private(set) var places: [Place] = []
     private(set) var entries: [PlaceID: SurfEntry] = [:]
     private(set) var phases: [PlaceID: Phase] = [:]
-    var selection: PlaceID?
+    var card: Card?
 
     private let dependencies: Dependencies
 
     nonisolated init(dependencies: Dependencies) {
         self.dependencies = dependencies
+    }
+
+    var selection: PlaceID? {
+        get {
+            guard case .place(let id) = card else {
+                return nil
+            }
+
+            return id
+        }
+        set {
+            if let newValue {
+                card = .place(newValue)
+            } else if selection != nil {
+                card = nil
+            }
+        }
     }
 
     var selectedPlace: Place? {

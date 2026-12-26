@@ -6,10 +6,8 @@ struct PlaceNavigator: View {
     let model: PlacesModel
 
     @Binding var isSearching: Bool
-    @Binding var isShowingDataSources: Bool
 
     @State private var query = ""
-    @State private var presentedCard: NavigatorCard?
 
     var body: some View {
         NavigationStack {
@@ -38,41 +36,29 @@ struct PlaceNavigator: View {
             )
             .searchPresentationToolbarBehavior(.avoidHidingContent)
         }
-        .sheet(isPresented: isPresentingPlace, onDismiss: presentRequestedCard) {
-            if case .place(let place) = presentedCard {
-                PlaceCard(model: model, place: place)
-                    .cardPresentation()
-            }
+        .background {
+            Color.clear
+                .sheet(isPresented: isPresentingPlace) {
+                    if let place = model.selectedPlace {
+                        PlaceCard(model: model, place: place)
+                            .cardPresentation()
+                    }
+                }
+                .hidesImmediately(when: model.selectedPlace == nil)
         }
-        .sheet(isPresented: isPresentingDataSources, onDismiss: presentRequestedCard) {
-            DataSourcesView()
-                .cardPresentation()
+        .background {
+            Color.clear
+                .sheet(isPresented: isPresentingDataSources) {
+                    DataSourcesView()
+                        .cardPresentation()
+                }
+                .hidesImmediately(when: model.card != .dataSources)
         }
-        .onAppear {
-            presentedCard = requestedCard
-        }
-        .onChange(of: requestedCard) {
-            showRequestedCard()
-        }
-    }
-
-    private var requestedCard: NavigatorCard? {
-        if isShowingDataSources {
-            return .dataSources
-        }
-
-        return model.selectedPlace.map(NavigatorCard.place)
     }
 
     private var isPresentingPlace: Binding<Bool> {
         Binding(
-            get: {
-                if case .place = presentedCard {
-                    return true
-                }
-
-                return false
-            },
+            get: { model.selectedPlace != nil },
             set: { isPresented in
                 if !isPresented {
                     model.selection = nil
@@ -83,30 +69,13 @@ struct PlaceNavigator: View {
 
     private var isPresentingDataSources: Binding<Bool> {
         Binding(
-            get: { presentedCard == .dataSources },
+            get: { model.card == .dataSources },
             set: { isPresented in
-                if !isPresented {
-                    isShowingDataSources = false
+                if !isPresented, model.card == .dataSources {
+                    model.card = nil
                 }
             }
         )
-    }
-
-    private func showRequestedCard() {
-        switch (presentedCard, requestedCard) {
-        case (nil, _), (.place, .place):
-            presentedCard = requestedCard
-        case (_, nil):
-            presentedCard = nil
-        default:
-            withTransaction(\.disablesAnimations, true) {
-                presentedCard = nil
-            }
-        }
-    }
-
-    private func presentRequestedCard() {
-        presentedCard = requestedCard
     }
 
     private func select(_ place: Place) {
@@ -116,9 +85,12 @@ struct PlaceNavigator: View {
     }
 }
 
-private enum NavigatorCard: Equatable {
-    case place(Place)
-    case dataSources
+extension View {
+    fileprivate func hidesImmediately(when isHidden: Bool) -> some View {
+        transaction { transaction in
+            transaction.disablesAnimations = isHidden
+        }
+    }
 }
 
 extension View {
@@ -192,18 +164,13 @@ struct PlaceConditions: View {
 
 #Preview("At Rest") {
     @Previewable @State var isSearching = false
-    @Previewable @State var isShowingDataSources = false
 
     let model = PlacesModel.mock
 
-    PlaceNavigator(
-        model: model,
-        isSearching: $isSearching,
-        isShowingDataSources: $isShowingDataSources
-    )
-    .task {
-        await model.load()
-    }
+    PlaceNavigator(model: model, isSearching: $isSearching)
+        .task {
+            await model.load()
+        }
 }
 
 #Preview("Place") {

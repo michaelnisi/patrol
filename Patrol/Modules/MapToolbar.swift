@@ -3,13 +3,12 @@ import SwiftUI
 
 struct MapToolbar: View {
     let scope: Namespace.ID
-
-    @Binding var isShowingDataSources: Bool
+    let model: PlacesModel
 
     var body: some View {
         VStack(spacing: 12) {
             Button("Data Sources", systemImage: "info.circle") {
-                isShowingDataSources = true
+                model.card = .dataSources
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.glass)
@@ -25,7 +24,7 @@ struct MapToolbar: View {
 #Preview {
     @Previewable @Namespace var scope
 
-    MapToolbar(scope: scope, isShowingDataSources: .constant(false))
+    MapToolbar(scope: scope, model: .mock)
 }
 
 #Preview("Rotated Map") {
@@ -40,7 +39,7 @@ struct MapToolbar: View {
     Map(initialPosition: .camera(camera), scope: scope)
         .mapControlVisibility(.hidden)
         .overlay(alignment: .topTrailing) {
-            MapToolbar(scope: scope, isShowingDataSources: .constant(false))
+            MapToolbar(scope: scope, model: .mock)
         }
         .mapScope(scope)
 }

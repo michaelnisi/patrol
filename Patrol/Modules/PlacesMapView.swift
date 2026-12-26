@@ -13,7 +13,6 @@ struct PlacesMapView: View {
 
     @State private var model: PlacesModel
     @State private var position = MapCameraPosition.automatic
-    @State private var isShowingDataSources = false
 
     init(model: PlacesModel = .live) {
         _model = State(initialValue: model)
@@ -33,9 +32,9 @@ struct PlacesMapView: View {
             }
         }
         .mapControlVisibility(.hidden)
-        .placeConditionsPresentation(model: model, isShowingDataSources: $isShowingDataSources)
+        .placeConditionsPresentation(model: model)
         .overlay(alignment: .topTrailing) {
-            MapToolbar(scope: mapScope, isShowingDataSources: $isShowingDataSources)
+            MapToolbar(scope: mapScope, model: model)
         }
         .mapScope(mapScope)
         .ignoresSafeArea(.keyboard)
