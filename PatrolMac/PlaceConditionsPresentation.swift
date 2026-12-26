@@ -23,20 +23,11 @@ private struct PlaceSidebarPresentation: ViewModifier {
                 .safeAreaPadding(.leading, MapCardLayout.coveredWidth)
                 .overlay(alignment: .topLeading) {
                     if model.card != nil {
-                        ZStack {
-                            card
-                                .id(model.card)
-                                .transition(
-                                    AsymmetricTransition(
-                                        insertion: .move(edge: .bottom),
-                                        removal: ImmediateRemoval()
-                                    )
-                                )
-                        }
-                        .transition(.move(edge: .bottom))
+                        card
+                            .transition(.move(edge: .bottom))
                     }
                 }
-                .animation(Self.slide, value: model.card)
+                .animation(Self.slide, value: model.card != nil)
         }
         .searchable(text: $search.query, placement: .sidebar, prompt: "Search Places")
         .onChange(of: search.query, initial: true) {
@@ -58,13 +49,5 @@ private struct PlaceSidebarPresentation: ViewModifier {
         case nil:
             EmptyView()
         }
-    }
-}
-
-private struct ImmediateRemoval: Transition {
-    func body(content: Content, phase: TransitionPhase) -> some View {
-        content
-            .opacity(phase.isIdentity ? 1 : 0)
-            .animation(nil, value: phase)
     }
 }
