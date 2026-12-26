@@ -38,21 +38,25 @@ struct PlaceNavigator: View {
         }
         .background {
             Color.clear
-                .sheet(isPresented: .constant(model.selectedPlace != nil)) {
-                    if let place = model.selectedPlace {
-                        PlaceCard(model: model, place: place)
-                            .cardPresentation()
-                    }
-                }
-                .hidesImmediately(when: model.selectedPlace == nil)
-        }
-        .background {
-            Color.clear
-                .sheet(isPresented: .constant(model.card == .dataSources)) {
-                    DataSourcesView(onClose: model.dismissCard)
+                .sheet(isPresented: .constant(model.card != nil)) {
+                    card
                         .cardPresentation()
                 }
-                .hidesImmediately(when: model.card != .dataSources)
+                .hidesImmediately(when: model.card == nil)
+        }
+    }
+
+    @ViewBuilder
+    private var card: some View {
+        switch model.card {
+        case .place:
+            if let place = model.selectedPlace {
+                PlaceCard(model: model, place: place)
+            }
+        case .dataSources:
+            DataSourcesView(onClose: model.dismissCard)
+        case nil:
+            EmptyView()
         }
     }
 
