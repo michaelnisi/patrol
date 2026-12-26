@@ -22,14 +22,19 @@ private struct PlaceSidebarPresentation: ViewModifier {
             content
                 .safeAreaPadding(.leading, MapCardLayout.coveredWidth)
                 .overlay(alignment: .topLeading) {
-                    card
-                        .id(model.card)
-                        .transition(
-                            AsymmetricTransition(
-                                insertion: .move(edge: .bottom),
-                                removal: ImmediateRemoval()
-                            )
-                        )
+                    if model.card != nil {
+                        ZStack {
+                            card
+                                .id(model.card)
+                                .transition(
+                                    AsymmetricTransition(
+                                        insertion: .move(edge: .bottom),
+                                        removal: ImmediateRemoval()
+                                    )
+                                )
+                        }
+                        .transition(.move(edge: .bottom))
+                    }
                 }
                 .animation(Self.slide, value: model.card)
         }
