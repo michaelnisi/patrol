@@ -58,6 +58,11 @@ struct PlaceNavigator: View {
                 cardDetent = Self.restingCardDetent
             }
         }
+        .onChange(of: model.card == nil) {
+            if model.card != nil {
+                cardDetent = Self.restingCardDetent
+            }
+        }
     }
 
     @ViewBuilder
