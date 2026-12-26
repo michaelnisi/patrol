@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct DataSourcesView: View {
-    @Environment(\.dismiss) private var dismiss
+    let onClose: () -> Void
 
     var body: some View {
         NavigationStack {
@@ -10,7 +10,7 @@ struct DataSourcesView: View {
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button(role: .close) {
-                            dismiss()
+                            onClose()
                         }
                     }
                 }
@@ -34,5 +34,5 @@ struct DataSourcesContent: View {
 }
 
 #Preview {
-    DataSourcesView()
+    DataSourcesView(onClose: {})
 }

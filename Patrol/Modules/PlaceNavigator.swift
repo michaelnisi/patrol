@@ -38,44 +38,34 @@ struct PlaceNavigator: View {
         }
         .background {
             Color.clear
-                .sheet(isPresented: isPresentingPlace) {
+                .sheet(isPresented: .constant(isPresentingPlace())) {
                     if let place = model.selectedPlace {
                         PlaceCard(model: model, place: place)
                             .cardPresentation()
                     }
                 }
-                .hidesImmediately(when: model.selectedPlace == nil)
+                .hidesImmediately(when: !isPresentingPlace())
         }
         .background {
             Color.clear
-                .sheet(isPresented: isPresentingDataSources) {
-                    DataSourcesView()
+                .sheet(isPresented: .constant(isPresentingDataSources())) {
+                    DataSourcesView(onClose: closeDataSources)
                         .cardPresentation()
                 }
-                .hidesImmediately(when: model.card != .dataSources)
+                .hidesImmediately(when: !isPresentingDataSources())
         }
     }
 
-    private var isPresentingPlace: Binding<Bool> {
-        Binding(
-            get: { model.selectedPlace != nil },
-            set: { isPresented in
-                if !isPresented {
-                    model.selection = nil
-                }
-            }
-        )
+    private func isPresentingPlace() -> Bool {
+        model.selectedPlace != nil
     }
 
-    private var isPresentingDataSources: Binding<Bool> {
-        Binding(
-            get: { model.card == .dataSources },
-            set: { isPresented in
-                if !isPresented, model.card == .dataSources {
-                    model.card = nil
-                }
-            }
-        )
+    private func isPresentingDataSources() -> Bool {
+        model.card == .dataSources
+    }
+
+    private func closeDataSources() {
+        model.card = nil
     }
 
     private func select(_ place: Place) {
