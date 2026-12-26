@@ -10,7 +10,7 @@ struct BuildStampView: View {
                 Text(verbatim: "Version \(version), build \(stamp.build)")
 
                 if let commit = stamp.commit {
-                    Text(verbatim: commitLine(commit, hasUncommittedChanges: stamp.hasUncommittedChanges))
+                    Text(verbatim: commitLine(commit, isModified: stamp.hasUncommittedChanges))
                 }
             } else {
                 Text(verbatim: "Version \(version)")
@@ -21,8 +21,8 @@ struct BuildStampView: View {
         .textSelection(.enabled)
     }
 
-    private func commitLine(_ commit: String, hasUncommittedChanges: Bool) -> String {
-        hasUncommittedChanges ? "Commit \(commit), with uncommitted changes" : "Commit \(commit)"
+    private func commitLine(_ commit: String, isModified: Bool) -> String {
+        isModified ? "Commit \(commit), with uncommitted changes" : "Commit \(commit)"
     }
 }
 
