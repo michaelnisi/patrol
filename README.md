@@ -62,14 +62,16 @@ The readings come from:
 
 ### Source folders by target
 
-| Folder | iOS `Patrol` | `Patrol Mac` | `Patrol Watch App` | `Patrol Widget Extension` (watchOS) | `Patrol Widget Extension` (iOS) |
-|---|:-:|:-:|:-:|:-:|:-:|
-| `Patrol/` | ● | ◐ | | | |
-| `PatrolMac/` | | ● | | | |
-| `PatrolPlaces/` | ● | ● | ● | ● | ● |
-| `PatrolIntents/` | ● | | ● | | |
-| `PatrolWatchApp/` | | | ● | | |
-| `PatrolWidget/` | | | | ● | ● |
+| Folder | iOS | Mac | Watch | Widgets |
+|---|:-:|:-:|:-:|:-:|
+| `Patrol/` | ● | ◐ | | |
+| `PatrolMac/` | | ● | | |
+| `PatrolPlaces/` | ● | ● | ● | ● |
+| `PatrolIntents/` | ● | | ● | |
+| `PatrolWatchApp/` | | | ● | |
+| `PatrolWidget/` | | | | ● |
+
+The columns are the Xcode targets `Patrol` (iOS), `Patrol Mac` and `Patrol Watch App`. Widgets stands for two targets built from the same folders: `PatrolWidgetExtension` (watchOS) and `PatrolWidgetIOSExtension` (iOS).
 
 ● whole folder, ◐ all but `PatrolApp.swift`, `Modules/PlaceConditionsPresentation.swift`, `Modules/PlaceNavigator.swift` and `Modules/PlacesModel+PlaceList.swift`, which are iOS-only or for which `PatrolMac/` has its own definitions. `Info.plist` and entitlements files are left out of this picture.
 
