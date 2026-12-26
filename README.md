@@ -1,10 +1,10 @@
-# Patrol 🌊
+# Patrol 🌊📍
 
 A glance at your wrist or your Lock Screen tells you whether it's time to go.
 
 Wave height, period, and wind, live from offshore buoys, for the buoys you pick.
 
-Built for watchOS 26 ⌚️, iOS 📱 and macOS 💻 (the iPhone and Mac apps themselves target the 27 releases).
+Built for watchOS 26, iOS, and macOS (the iPhone and Mac apps themselves target the 27 releases).
 
 ## What's in it
 
@@ -62,7 +62,7 @@ The readings come from:
 
 ### Source folders by target
 
-| Folder | iOS `Patrol` | `Patrol Mac` | `Patrol Watch App` | `PatrolWidgetExtension` (watchOS) | `PatrolWidgetIOSExtension` (iOS) |
+| Folder | iOS `Patrol` | `Patrol Mac` | `Patrol Watch App` | `Patrol Widget Extension` (watchOS) | `Patrol Widget Extension` (iOS) |
 |---|:-:|:-:|:-:|:-:|:-:|
 | `Patrol/` | ● | ◐ | | | |
 | `PatrolMac/` | | ● | | | |
