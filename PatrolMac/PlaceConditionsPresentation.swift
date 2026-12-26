@@ -53,7 +53,7 @@ private struct PlaceSidebarPresentation: ViewModifier {
             }
         case .dataSources:
             DataSourcesCard {
-                model.card = nil
+                model.dismissCard()
             }
         }
     }

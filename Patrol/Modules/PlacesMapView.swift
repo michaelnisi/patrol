@@ -54,7 +54,7 @@ struct PlacesMapView: View {
                 return
             }
 
-            model.selection = id
+            model.presentPlace(id)
         }
         .onChange(of: model.selection) {
             showSelectedPlace()

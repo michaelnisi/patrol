@@ -8,7 +8,7 @@ struct MapToolbar: View {
     var body: some View {
         VStack(spacing: 12) {
             Button("Data Sources", systemImage: "info.circle") {
-                model.card = .dataSources
+                model.presentDataSources()
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.glass)

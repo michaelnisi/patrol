@@ -38,40 +38,28 @@ struct PlaceNavigator: View {
         }
         .background {
             Color.clear
-                .sheet(isPresented: .constant(isPresentingPlace())) {
+                .sheet(isPresented: .constant(model.selectedPlace != nil)) {
                     if let place = model.selectedPlace {
                         PlaceCard(model: model, place: place)
                             .cardPresentation()
                     }
                 }
-                .hidesImmediately(when: !isPresentingPlace())
+                .hidesImmediately(when: model.selectedPlace == nil)
         }
         .background {
             Color.clear
-                .sheet(isPresented: .constant(isPresentingDataSources())) {
-                    DataSourcesView(onClose: closeDataSources)
+                .sheet(isPresented: .constant(model.card == .dataSources)) {
+                    DataSourcesView(onClose: model.dismissCard)
                         .cardPresentation()
                 }
-                .hidesImmediately(when: !isPresentingDataSources())
+                .hidesImmediately(when: model.card != .dataSources)
         }
-    }
-
-    private func isPresentingPlace() -> Bool {
-        model.selectedPlace != nil
-    }
-
-    private func isPresentingDataSources() -> Bool {
-        model.card == .dataSources
-    }
-
-    private func closeDataSources() {
-        model.card = nil
     }
 
     private func select(_ place: Place) {
         query = ""
         isSearching = false
-        model.selection = place.id
+        model.presentPlace(place.id)
     }
 }
 
@@ -124,7 +112,7 @@ struct PlaceCard: View {
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(role: .close) {
-                            model.selection = nil
+                            model.dismissCard()
                         }
                     }
                 }

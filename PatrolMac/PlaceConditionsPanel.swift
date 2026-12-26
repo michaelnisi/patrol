@@ -10,7 +10,7 @@ struct PlaceConditionsPanel: View {
 
     var body: some View {
         MapCard(title: Text(place.name)) {
-            model.selection = nil
+            model.dismissCard()
         } accessory: {
             if model.phase(for: place) == .loading, model.entries[place.id] != nil {
                 ProgressView()

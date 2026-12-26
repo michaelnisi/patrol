@@ -8,7 +8,7 @@ struct OpenPlaceConditionsIntent: OpenIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        PlacesModel.live.selection = target.place.place.id
+        PlacesModel.live.presentPlace(target.place.place.id)
 
         return .result()
     }

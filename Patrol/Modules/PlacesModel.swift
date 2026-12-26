@@ -32,7 +32,7 @@ nonisolated private let placesLogger = Logger(subsystem: "ink.codes.Patrol", cat
     private(set) var places: [Place] = []
     private(set) var entries: [PlaceID: SurfEntry] = [:]
     private(set) var phases: [PlaceID: Phase] = [:]
-    var card: Card?
+    private(set) var card: Card?
 
     private let dependencies: Dependencies
 
@@ -59,6 +59,18 @@ nonisolated private let placesLogger = Logger(subsystem: "ink.codes.Patrol", cat
 
     var selectedPlace: Place? {
         places.first { $0.id == selection }
+    }
+
+    func presentPlace(_ id: PlaceID) {
+        card = .place(id)
+    }
+
+    func presentDataSources() {
+        card = .dataSources
+    }
+
+    func dismissCard() {
+        card = nil
     }
 
     var mappablePlaces: [MappablePlace] {
