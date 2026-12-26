@@ -20,10 +20,16 @@ struct DataSourcesView: View {
 
 struct DataSourcesContent: View {
     var body: some View {
-        Text("Credits for the sources of Patrol's conditions will appear here.")
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .padding()
+        VStack(alignment: .leading) {
+            Text("Credits for the sources of Patrol's conditions will appear here.")
+                .foregroundStyle(.secondary)
+
+            Spacer()
+
+            BuildStampView(bundle: .main)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding()
     }
 }
 
