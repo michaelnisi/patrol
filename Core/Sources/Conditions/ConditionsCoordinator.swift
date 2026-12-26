@@ -175,6 +175,37 @@ extension ConditionsCoordinator {
         }
     }
 
+    public func conditions(
+        for places: [Place],
+        policy: FreshnessPolicy,
+        trigger: Trigger
+    ) async throws -> [PlaceConditions] {
+        let entries = await withTaskGroup(of: (Int, SurfEntry?).self) { group in
+            var entries: [Int: SurfEntry] = [:]
+
+            for (index, place) in places.enumerated() {
+                group.addTask {
+                    let entry = try? await self.conditions(
+                        for: place, policy: policy, trigger: trigger)
+
+                    return (index, entry)
+                }
+            }
+
+            for await (index, entry) in group {
+                entries[index] = entry
+            }
+
+            return entries
+        }
+
+        try Task.checkCancellation()
+
+        return places.enumerated().map { index, place in
+            PlaceConditions(place: place, entry: entries[index])
+        }
+    }
+
     private func fetch(place: Place, trigger: Trigger) async throws -> SurfEntry {
         if let existing = inFlight[place.id] {
             return try await existing.value

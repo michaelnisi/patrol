@@ -986,7 +986,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PatrolMac/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Patrol;
-				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 27.3;
 				MARKETING_VERSION = 1.0;
 				OTHER_SWIFT_FLAGS = "-default-isolation MainActor";
 				PRODUCT_BUNDLE_IDENTIFIER = ink.codes.Patrol;
@@ -1011,7 +1011,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PatrolMac/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Patrol;
-				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 27.3;
 				MARKETING_VERSION = 1.0;
 				OTHER_SWIFT_FLAGS = "-default-isolation MainActor";
 				PRODUCT_BUNDLE_IDENTIFIER = ink.codes.Patrol;

@@ -1,3 +1,4 @@
+import AppIntents
 import DomainTypes
 import MapKit
 import MockData
@@ -27,6 +28,7 @@ struct PlaceConditionsPanel: View {
             .scrollContentBackground(.hidden)
             .listStyle(.sidebar)
         }
+        .appEntityIdentifier(EntityIdentifier(placeID: place.id))
         .task(id: place.id) {
             await model.refresh(place)
         }
