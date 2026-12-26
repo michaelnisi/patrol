@@ -36,13 +36,9 @@ struct PlaceNavigator: View {
             )
             .searchPresentationToolbarBehavior(.avoidHidingContent)
         }
-        .background {
-            Color.clear
-                .sheet(isPresented: .constant(model.card != nil)) {
-                    card
-                        .cardPresentation()
-                }
-                .hidesImmediately(when: model.card == nil)
+        .sheet(isPresented: .constant(model.card != nil)) {
+            card
+                .cardPresentation()
         }
     }
 
@@ -64,14 +60,6 @@ struct PlaceNavigator: View {
         query = ""
         isSearching = false
         model.presentPlace(place.id)
-    }
-}
-
-extension View {
-    fileprivate func hidesImmediately(when isHidden: Bool) -> some View {
-        transaction { transaction in
-            transaction.disablesAnimations = isHidden
-        }
     }
 }
 
