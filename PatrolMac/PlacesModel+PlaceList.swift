@@ -1,5 +1,13 @@
 extension PlacesModel {
     static func refreshPlaceList() async -> Bool {
-        await PlaceListRefresh.refreshIfDue()
+        let didChange = await PlaceListRefresh.refreshIfDue()
+
+        if didChange {
+            await PlaceIndex.shared.rebuild()
+        } else {
+            await PlaceIndex.shared.rebuildOncePerLaunch()
+        }
+
+        return didChange
     }
 }

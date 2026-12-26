@@ -378,6 +378,86 @@ final class ConditionsCoordinatorTests: XCTestCase {
         XCTAssertEqual(plugin.fetches.count, 1)
     }
 
+    func testConditionsForPlacesKeepsTheOrderAskedFor() async throws {
+        let places = ["a", "b", "c"].map { makePlace(key: $0, name: $0) }
+        let delays: [String: Duration] = ["a": .milliseconds(60), "b": .milliseconds(30)]
+
+        let plugin = makePlugin(places: places) { place in
+            try await Task.sleep(for: delays[place.key] ?? .zero)
+
+            return makeEntry(place: place)
+        }
+
+        let (coordinator, _) = makeCoordinator(plugin: plugin)
+
+        let conditions = try await coordinator.conditions(
+            for: places, policy: .reload, trigger: .userInterface)
+
+        XCTAssertEqual(conditions.map(\.place), places)
+        XCTAssertEqual(conditions.map(\.entry?.place), places)
+    }
+
+    func testOneFailingPlaceLeavesTheOthersIntact() async throws {
+        let good = makePlace(key: "good", name: "Good")
+        let bad = makePlace(key: "bad", name: "Bad")
+
+        let plugin = makePlugin(places: [bad, good]) { place in
+            guard place != bad else {
+                throw StubFault()
+            }
+
+            return makeEntry(place: place)
+        }
+
+        let (coordinator, _) = makeCoordinator(plugin: plugin)
+
+        let conditions = try await coordinator.conditions(
+            for: [bad, good], policy: .reload, trigger: .userInterface)
+
+        XCTAssertEqual(conditions.map(\.place), [bad, good])
+        XCTAssertNil(conditions.first?.entry)
+        XCTAssertEqual(conditions.last?.entry?.place, good)
+    }
+
+    func testConditionsForPlacesFetchesOnlyThoseNotFreshlyCached() async throws {
+        let places = ["cached", "missing"].map { makePlace(key: $0, name: $0) }
+        let plugin = makePlugin(places: places)
+        let (coordinator, cache) = makeCoordinator(plugin: plugin)
+
+        await cache.setConditions(makeEntry(place: places[0]))
+
+        let conditions = try await coordinator.conditions(
+            for: places, policy: .cached(maxAge: 60), trigger: .userInterface)
+
+        XCTAssertEqual(conditions.compactMap(\.entry).count, 2)
+        XCTAssertEqual(plugin.fetches.count, 1)
+    }
+
+    func testCancellingConditionsForPlacesThrowsInsteadOfReportingThemUnavailable() async {
+        let places = ["a", "b"].map { makePlace(key: $0, name: $0) }
+
+        let plugin = makePlugin(places: places) { place in
+            try await Task.sleep(for: .milliseconds(50))
+
+            return makeEntry(place: place)
+        }
+
+        let (coordinator, _) = makeCoordinator(plugin: plugin)
+
+        let task = Task {
+            try await coordinator.conditions(for: places, policy: .reload, trigger: .userInterface)
+        }
+
+        task.cancel()
+
+        do {
+            _ = try await task.value
+            XCTFail("expected a cancellation error")
+        } catch {
+            XCTAssertTrue(error is CancellationError)
+        }
+    }
+
     func testIngestWritesThroughAndReloads() async {
         let plugin = makePlugin()
         let reloads = Counter()

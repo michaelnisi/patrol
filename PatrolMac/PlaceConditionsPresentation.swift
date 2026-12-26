@@ -20,7 +20,8 @@ private enum MapCardContent: Hashable {
 private struct PlaceSidebarPresentation: ViewModifier {
     private static let slide = Animation.smooth(duration: 0.25)
 
-    @State private var query = ""
+    @State private var search = PlaceSearch.shared
+    @State private var columnVisibility = NavigationSplitViewVisibility.automatic
     @State private var displayedCard: MapCardContent?
 
     let model: PlacesModel
@@ -28,8 +29,8 @@ private struct PlaceSidebarPresentation: ViewModifier {
     @Binding var isShowingDataSources: Bool
 
     func body(content: Content) -> some View {
-        NavigationSplitView {
-            PlaceSidebar(model: model, query: $query)
+        NavigationSplitView(columnVisibility: $columnVisibility) {
+            PlaceSidebar(model: model, query: $search.query)
                 .navigationSplitViewColumnWidth(min: 260, ideal: 300)
         } detail: {
             content
@@ -42,7 +43,12 @@ private struct PlaceSidebarPresentation: ViewModifier {
                     }
                 }
         }
-        .searchable(text: $query, placement: .sidebar, prompt: "Search Places")
+        .searchable(text: $search.query, placement: .sidebar, prompt: "Search Places")
+        .onChange(of: search.query, initial: true) {
+            if !search.query.isEmpty {
+                columnVisibility = .all
+            }
+        }
         .onAppear {
             displayedCard = requestedCard
         }

@@ -42,7 +42,11 @@ struct PlacesMapView: View {
         .task {
             await model.load()
 
-            showAllPlaces()
+            if model.selectedPlace == nil {
+                showAllPlaces()
+            } else {
+                showSelectedPlace()
+            }
 
             await model.refreshPlaces()
         }

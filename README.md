@@ -12,6 +12,7 @@ Built for watchOS 26, iOS, and macOS (the iPhone and Mac apps themselves target 
 - **Complications and widgets**: accessory widgets on the watch face, Lock Screen and Home Screen (small and medium) widgets on iPhone. Each widget shows the buoy you choose for it, or follows your default buoy.
 - **iPhone, iPad and Mac app**: a map of every available buoy; select one for its current conditions in a sheet on iPhone, or a side panel on iPad and Mac; pull to refresh.
 - **Siri and Shortcuts**: "Patrol surf", "How is the surf at ‹buoy› in Patrol", and "Switch Patrol to ‹buoy›".
+- **Siri AI on the Mac**: ask about a buoy, compare several, or ask about the one on screen; open and search buoys by voice or from Spotlight. Asking uses Apple's developer preview, so it needs macOS 27.3 and a development build.
 
 ## Architecture
 
@@ -57,7 +58,7 @@ The readings come from:
 - `PatrolIntents/`: Siri and Shortcuts intents, built into both apps.
 - `PatrolPlaces/`: the buoy picker's entity, shared by all targets.
 - `Server/`: Swift package with the Hummingbird backend: the source adapters that parse each buoy source, the Redis observation cache and its refresher, the composition into surf conditions, and the API.
-- `scripts/`: git hooks and the generator for the app's bundled buoy list.
+- `scripts/`: git hooks, the generator for the app's bundled buoy list, and the script that stamps each app build with its number and commit.
 
 ### Source folders by target
 
