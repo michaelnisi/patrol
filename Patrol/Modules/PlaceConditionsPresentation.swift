@@ -49,7 +49,7 @@ private struct PlaceConditionsPresentation: ViewModifier {
             }
             .onChange(of: model.card) {
                 if model.card != nil {
-                    detent = Self.searchDetent
+                    collapseSearchImmediately()
                 }
             }
             .onChange(of: isSearching) {
@@ -59,6 +59,16 @@ private struct PlaceConditionsPresentation: ViewModifier {
                     detent = .medium
                 }
             }
+    }
+
+    private func collapseSearchImmediately() {
+        var transaction = Transaction(animation: nil)
+
+        transaction.disablesAnimations = true
+
+        withTransaction(transaction) {
+            detent = Self.searchDetent
+        }
     }
 
     private var coveredLeadingWidth: CGFloat {
