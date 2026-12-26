@@ -26,15 +26,21 @@ struct PlaceConditionsEntity: AppEntity {
 
     @Property(
         title: "Wave Height",
-        description: "The significant wave height. Empty when not reported; don't estimate it."
+        description: """
+            The significant wave height in feet. Keep the unit, don't convert it. Empty when not \
+            reported; don't estimate it.
+            """
     )
-    var waveHeight: Measurement<UnitLength>?
+    var waveHeight: String?
 
     @Property(
         title: "Maximum Wave Height",
-        description: "The height of the highest wave. Empty when not reported; don't estimate it."
+        description: """
+            The height of the highest wave in feet. Keep the unit, don't convert it. Empty when \
+            not reported; don't estimate it.
+            """
     )
-    var maximumWaveHeight: Measurement<UnitLength>?
+    var maximumWaveHeight: String?
 
     @Property(
         title: "Wave Period",
@@ -50,15 +56,21 @@ struct PlaceConditionsEntity: AppEntity {
 
     @Property(
         title: "Wind Speed",
-        description: "The wind speed. Empty when not reported; don't estimate it."
+        description: """
+            The wind speed in knots. Keep the unit, don't convert it. Empty when not reported; \
+            don't estimate it.
+            """
     )
-    var windSpeed: Measurement<UnitSpeed>?
+    var windSpeed: String?
 
     @Property(
         title: "Wind Gust",
-        description: "The speed of the strongest gusts. Empty when not reported; don't estimate it."
+        description: """
+            The speed of the strongest gusts in knots. Keep the unit, don't convert it. Empty when \
+            not reported; don't estimate it.
+            """
     )
-    var windGust: Measurement<UnitSpeed>?
+    var windGust: String?
 
     @Property(
         title: "Wind Direction",
@@ -79,22 +91,12 @@ struct PlaceConditionsEntity: AppEntity {
         place = PlaceEntity(place: conditions.place)
         isAvailable = entry != nil
         date = entry?.date
-        waveHeight = wave?.middle?.metersInFeet
-        maximumWaveHeight = wave?.max?.metersInFeet
+        waveHeight = wave?.middle?.feet(width: .wide)
+        maximumWaveHeight = wave?.max?.feet(width: .wide)
         wavePeriod = wave?.period.map { Measurement(value: $0, unit: .seconds) }
         waveDirection = wave?.direction?.spoken()
-        windSpeed = wind?.speed.current?.metersPerSecondInKnots
-        windGust = wind?.speed.gust?.metersPerSecondInKnots
+        windSpeed = wind?.speed.current?.knots(width: .wide)
+        windGust = wind?.speed.gust?.knots(width: .wide)
         windDirection = wind?.direction?.spoken()
-    }
-}
-
-nonisolated extension Double {
-    fileprivate var metersInFeet: Measurement<UnitLength> {
-        Measurement(value: self, unit: UnitLength.meters).converted(to: .feet)
-    }
-
-    fileprivate var metersPerSecondInKnots: Measurement<UnitSpeed> {
-        Measurement(value: self, unit: UnitSpeed.metersPerSecond).converted(to: .knots)
     }
 }
