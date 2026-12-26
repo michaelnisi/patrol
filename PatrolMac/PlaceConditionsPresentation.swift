@@ -1,4 +1,3 @@
-import DomainTypes
 import SwiftUI
 
 extension View {
@@ -23,16 +22,14 @@ private struct PlaceSidebarPresentation: ViewModifier {
             content
                 .safeAreaPadding(.leading, MapCardLayout.coveredWidth)
                 .overlay(alignment: .topLeading) {
-                    if let card = model.card {
-                        self.card(card)
-                            .id(card)
-                            .transition(
-                                .asymmetric(
-                                    insertion: .move(edge: .bottom),
-                                    removal: AnyTransition(ImmediateRemoval())
-                                )
+                    card
+                        .id(model.card)
+                        .transition(
+                            AsymmetricTransition(
+                                insertion: .move(edge: .bottom),
+                                removal: ImmediateRemoval()
                             )
-                    }
+                        )
                 }
                 .animation(Self.slide, value: model.card)
         }
@@ -45,16 +42,16 @@ private struct PlaceSidebarPresentation: ViewModifier {
     }
 
     @ViewBuilder
-    private func card(_ card: PlacesModel.Card) -> some View {
-        switch card {
+    private var card: some View {
+        switch model.card {
         case .place:
             if let place = model.selectedPlace {
                 PlaceConditionsPanel(model: model, place: place)
             }
         case .dataSources:
-            DataSourcesCard {
-                model.dismissCard()
-            }
+            DataSourcesCard(onClose: model.dismissCard)
+        case nil:
+            EmptyView()
         }
     }
 }

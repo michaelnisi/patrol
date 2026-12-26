@@ -50,27 +50,15 @@ nonisolated private let placesLogger = Logger(subsystem: "ink.codes.Patrol", cat
         }
         set {
             if let newValue {
-                card = .place(newValue)
+                presentPlace(newValue)
             } else if selection != nil {
-                card = nil
+                dismissCard()
             }
         }
     }
 
     var selectedPlace: Place? {
         places.first { $0.id == selection }
-    }
-
-    func presentPlace(_ id: PlaceID) {
-        card = .place(id)
-    }
-
-    func presentDataSources() {
-        card = .dataSources
-    }
-
-    func dismissCard() {
-        card = nil
     }
 
     var mappablePlaces: [MappablePlace] {
@@ -92,6 +80,18 @@ nonisolated private let placesLogger = Logger(subsystem: "ink.codes.Patrol", cat
         }
 
         return sorted.filter { $0.matches(trimmed) }
+    }
+
+    func presentPlace(_ id: PlaceID) {
+        card = .place(id)
+    }
+
+    func presentDataSources() {
+        card = .dataSources
+    }
+
+    func dismissCard() {
+        card = nil
     }
 }
 

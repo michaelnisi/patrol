@@ -3,11 +3,16 @@ import MockData
 import SwiftUI
 
 struct PlaceNavigator: View {
+    private static let restingCardDetent = PresentationDetent.height(220)
+
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
     let model: PlacesModel
 
     @Binding var isSearching: Bool
 
     @State private var query = ""
+    @State private var cardDetent = Self.restingCardDetent
 
     var body: some View {
         NavigationStack {
@@ -38,7 +43,20 @@ struct PlaceNavigator: View {
         }
         .sheet(isPresented: .constant(model.card != nil)) {
             card
-                .cardPresentation()
+                .presentationDetents(
+                    [Self.restingCardDetent, .medium, .translucentFullHeight],
+                    selection: $cardDetent
+                )
+                .presentationBackgroundInteraction(.enabled)
+                .presentationDragIndicator(.visible)
+                .presentationCompactAdaptation(.sheet)
+                .presentationPlacement(.leading)
+                .interactiveDismissDisabled()
+        }
+        .onChange(of: verticalSizeClass) {
+            if verticalSizeClass == .compact {
+                cardDetent = Self.restingCardDetent
+            }
         }
     }
 
@@ -60,37 +78,6 @@ struct PlaceNavigator: View {
         query = ""
         isSearching = false
         model.presentPlace(place.id)
-    }
-}
-
-extension View {
-    fileprivate func cardPresentation() -> some View {
-        modifier(CardPresentation())
-    }
-}
-
-private struct CardPresentation: ViewModifier {
-    private static let restingDetent = PresentationDetent.height(220)
-
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
-
-    @State private var detent = Self.restingDetent
-
-    func body(content: Content) -> some View {
-        content
-            .presentationDetents(
-                [Self.restingDetent, .medium, .translucentFullHeight], selection: $detent
-            )
-            .presentationBackgroundInteraction(.enabled)
-            .presentationDragIndicator(.visible)
-            .presentationCompactAdaptation(.sheet)
-            .presentationPlacement(.leading)
-            .interactiveDismissDisabled()
-            .onChange(of: verticalSizeClass) {
-                if verticalSizeClass == .compact {
-                    detent = Self.restingDetent
-                }
-            }
     }
 }
 
