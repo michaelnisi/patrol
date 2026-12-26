@@ -57,7 +57,7 @@ The readings come from:
 - `PatrolIntents/`: Siri and Shortcuts intents, built into both apps.
 - `PatrolPlaces/`: the buoy picker's entity, shared by all targets.
 - `Server/`: Swift package with the Hummingbird backend: the source adapters that parse each buoy source, the Redis observation cache and its refresher, the composition into surf conditions, and the API.
-- `scripts/`: git hooks and the generator for the app's bundled buoy list.
+- `scripts/`: git hooks, the generator for the app's bundled buoy list, and the script that stamps each app build with its number and commit.
 
 ### Source folders by target
 
